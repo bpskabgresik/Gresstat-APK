@@ -1,270 +1,152 @@
-import { useState } from 'react';
-import { View, Text, ScrollView, Pressable, Modal, Share, Alert, StyleSheet } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
-import { useNavigation } from '@react-navigation/native';
+import { useCallback, useState } from 'react';
+import { AppState, BackHandler, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
+import MatriksBps from './MatriksBps';
+import IkonTabel from '../components/IkonTabel';
 import ScreenHeader from '../components/ScreenHeader';
-import { baris, total, tahun, rumpun } from '../data/tabelPDRB';
-import { colors } from '../theme/colors';
-import { fonts, sizes } from '../theme/typography';
+import TabelPdrbDetail from './TabelPdrbDetail';
 
-const GARIS = '#C3C6D7';
-const NAMA_BERKAS = 'PDRB_ADHK_Gresik_2022-2024.xlsx';
-
-export default function TabelStatistikScreen() {
-const navigation = useNavigation();
-const [pilih, setPilih] = useState(0);
-const [sukses, setSukses] = useState(false);
-
-const bagikan = () => {
-Share.share({
-message: 'PDRB ADHK Kab. Gresik 2024: Rp ' + total.nilai[2] + ' miliar (sumber: BPS Kabupaten Gresik).',
-});
-};
-
-const salinApi = () => {
-Alert.alert('Segera hadir', 'Fitur ini aktif setelah koneksi API BPS dipasang.');
-};
-
-return (
-<View style={styles.container}>
-<StatusBar style="dark" />
-<ScreenHeader
-title="Data Tabel Statistik"
-subtitle="Layanan Resmi BPS Gresik"
-onBack={() => navigation.goBack()}
-/>
-
-  <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
-    <View style={styles.block}>
-      <View style={styles.stepRow}>
-        <View style={styles.stepLeft}>
-          <View style={styles.badge}><Text style={styles.badgeText}>1</Text></View>
-          <Text style={styles.stepTitle}>Pilih Rumpun Sektor</Text>
-        </View>
-        <Text style={styles.stepInfo}>3 Sektor Tersedia</Text>
-      </View>
-      <View style={styles.rumpunRow}>
-        {rumpun.map((nama, i) => (
-          <Pressable
-            key={nama}
-            onPress={() => setPilih(i)}
-            style={[styles.rumpun, i === pilih && styles.rumpunActive]}
-          >
-            <Text style={[styles.rumpunText, i === pilih && styles.rumpunTextActive]}>{nama}</Text>
-          </Pressable>
-        ))}
-      </View>
-    </View>
-
-    {pilih !== 0 ? (
-      <View style={styles.kosong}>
-        <Text style={styles.kosongText}>Indikator untuk rumpun ini akan tersedia setelah data BPS disambungkan.</Text>
-      </View>
-    ) : (
-      <>
-        <View style={styles.block}>
-          <View style={styles.stepRow}>
-            <View style={styles.stepLeft}>
-              <View style={styles.badge}><Text style={styles.badgeText}>2</Text></View>
-              <Text style={styles.stepTitle}>Pilih Indikator Tabel</Text>
-            </View>
-            <Text style={styles.stepInfoBlue}>1 Indikator Tersedia</Text>
-          </View>
-          <View style={styles.indikator}>
-            <Text style={styles.indikatorText}>PDRB Menurut Lapangan Usaha (Konstan & Berlaku)</Text>
-          </View>
-          <View style={styles.tagRow}>
-            <View style={[styles.tag, styles.tagActive]}><Text style={styles.tagActiveText}>Deret Berkala 17 sektor</Text></View>
-            <View style={styles.tag}><Text style={styles.tagText}>Tahun Dasar 2010</Text></View>
-            <View style={styles.tag}><Text style={styles.tagText}>Satuan Miliar Rp</Text></View>
-          </View>
-        </View>
-
-        <View style={styles.cardRow}>
-          <View style={styles.mini}>
-            <Text style={styles.miniLabel}>Total PDRB ADHK (2023)</Text>
-            <Text style={styles.miniValue}>Rp 54.810,5 M</Text>
-            <Text style={styles.miniGreen}>+5,12% YoY</Text>
-          </View>
-          <View style={styles.mini}>
-            <Text style={styles.miniLabel}>Kontributor Terbesar</Text>
-            <Text style={[styles.miniValue, { color: colors.primaryBlue }]}>Industri Olah</Text>
-            <Text style={styles.miniNote}>Pangsa 53,1% PDRB</Text>
-          </View>
-        </View>
-
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>PDRB ADHK Menurut Lapangan Usaha Kab. Gresik</Text>
-          <Text style={styles.sectionSub}>Harga Konstan 2010 • Nilai dalam Miliar Rupiah</Text>
-
-          <View style={styles.periode}>
-            <Text style={styles.periodeLabel}>Periode:</Text>
-            <View style={styles.periodeChip}><Text style={styles.periodeChipText}>2022 - 2024</Text></View>
-            <Text style={styles.periodeLabel}>Tahunan</Text>
-          </View>
-
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tableBox}>
-            <View>
-              <View style={[styles.tr, styles.trHead]}>
-                <Text style={[styles.cell, styles.cellFirst, styles.bold]}>Lapangan Usaha / Sektor</Text>
-                {tahun.map((t, i) => (
-                  <Text key={t} style={[styles.cell, styles.cellNum, styles.bold, i === 2 && styles.cellLast]}>{t}</Text>
-                ))}
-              </View>
-              {baris.map((b) => (
-                <View key={b.nama} style={styles.tr}>
-                  <Text style={[styles.cell, styles.cellFirst, styles.bold]}>{b.nama}</Text>
-                  {b.nilai.map((n, i) => (
-                    <Text key={i} style={[styles.cell, styles.cellNum, i === 2 && styles.cellLast]}>{n}</Text>
-                  ))}
-                </View>
-              ))}
-              <View style={[styles.tr, styles.trHead]}>
-                <Text style={[styles.cell, styles.cellFirst]}>{total.nama}</Text>
-                {total.nilai.map((n, i) => (
-                  <Text key={i} style={[styles.cell, styles.cellNum, i === 2 && styles.cellLast]}>{n}</Text>
-                ))}
-              </View>
-            </View>
-          </ScrollView>
-
-          <Text style={styles.catatan}>
-            Angka sementara rilis Triwulan III BPS Gresik. Seri lengkap 17 sektor tersedia di unduhan.
-          </Text>
-
-          <Pressable style={styles.unduh} onPress={() => setSukses(true)}>
-            <Text style={styles.unduhText}>Unduh Data (.xlsx / .csv)</Text>
-          </Pressable>
-
-          <View style={styles.aksiRow}>
-            <Pressable style={styles.aksi} onPress={salinApi}>
-              <Text style={styles.aksiText}>Salin API / JSON</Text>
-            </Pressable>
-            <Pressable style={styles.aksi} onPress={bagikan}>
-              <Text style={styles.aksiText}>Bagikan Tabel</Text>
-            </Pressable>
-          </View>
-        </View>
-      </>
-    )}
-
-    <View style={styles.support}>
-      <View style={styles.supportIcon} />
-      <View style={styles.supportText}>
-        <Text style={styles.supportTitle}>Butuh Penjelasan Variabel?</Text>
-        <Text style={styles.supportSub}>Konsultasi tabel & metadata dengan Statistisi BPS</Text>
-      </View>
-      <Pressable
-        style={styles.supportBtn}
-        onPress={() => navigation.navigate('KonsultasiPst', { draft: 'Saya ingin bertanya tentang tabel PDRB Kabupaten Gresik.' })}
-      >
-        <Text style={styles.supportBtnText}>Tanya PST</Text>
-      </Pressable>
-    </View>
-  </ScrollView>
-
-  <Modal visible={sukses} transparent animationType="slide" onRequestClose={() => setSukses(false)}>
-    <View style={styles.overlay}>
-      <View style={styles.sheet}>
-        <View style={styles.centang}><Text style={styles.centangText}>✓</Text></View>
-        <Text style={styles.sheetTitle}>Unduh Berhasil</Text>
-        <Text style={styles.sheetSub}>File telah tersimpan di perangkat Anda</Text>
-
-        <View style={styles.fileCard}>
-          <View style={styles.fileIcon}><Text style={styles.fileIconText}>XLS</Text></View>
-          <View style={styles.fileInfo}>
-            <Text style={styles.fileName} numberOfLines={1}>{NAMA_BERKAS}</Text>
-            <Text style={styles.fileMeta}>Data contoh • sumber BPS Kabupaten Gresik</Text>
-          </View>
-        </View>
-
-        <Pressable style={styles.bukaBtn}>
-          <Text style={styles.bukaText}>Buka File</Text>
-        </Pressable>
-        <Pressable style={styles.tutupBtn} onPress={() => setSukses(false)}>
-          <Text style={styles.tutupText}>Tutup</Text>
-        </Pressable>
-      </View>
-    </View>
-  </Modal>
-</View>
-
-);
+const root = { mode: 'kelompok', title: 'Data Tabel Statistik', page: 1 };
+function categoryTheme(title) {
+  if (/ekonomi/i.test(title)) return { icon:'chart', tint:'#FFF0DD', ink:'#99520D' };
+  if (/lingkungan/i.test(title)) return { icon:'leaf', tint:'#E4F4EB', ink:'#236747' };
+  return { icon:'people', tint:'#E2F1FC', ink:'#116493' };
 }
-
-const styles = StyleSheet.create({
-container: { flex: 1, backgroundColor: colors.background },
-content: { paddingHorizontal: 24, paddingBottom: 32, gap: 16 },
-block: { gap: 12 },
-stepRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-stepLeft: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 },
-badge: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-badgeText: { fontFamily: fonts.regular, fontSize: sizes.bodySmall, color: colors.white },
-stepTitle: { fontFamily: fonts.regular, fontSize: sizes.bodySmall, color: colors.textDark },
-stepInfo: { fontFamily: fonts.regular, fontSize: sizes.bodySmall, color: colors.textDark },
-stepInfoBlue: { fontFamily: fonts.regular, fontSize: sizes.bodySmall, color: colors.primaryBlue },
-rumpunRow: { flexDirection: 'row', gap: 8 },
-rumpun: { flex: 1, minHeight: 64, backgroundColor: colors.white, borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
-rumpunActive: { backgroundColor: colors.primaryBlue },
-rumpunText: { fontFamily: fonts.regular, fontSize: sizes.caption, color: colors.textDark, textAlign: 'center' },
-rumpunTextActive: { fontFamily: fonts.bold, color: colors.white },
-indikator: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.primaryBlue, borderRadius: 12, padding: 16 },
-indikatorText: { fontFamily: fonts.regular, fontSize: sizes.bodySmall, color: colors.black },
-tagRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-tag: { backgroundColor: '#E5E8EC', borderRadius: 20, paddingHorizontal: 12, paddingVertical: 6 },
-tagActive: { backgroundColor: '#004AC6' },
-tagText: { fontFamily: fonts.regular, fontSize: 11, color: '#181C1F' },
-tagActiveText: { fontFamily: fonts.regular, fontSize: 11, color: colors.white },
-cardRow: { flexDirection: 'row', gap: 10 },
-mini: { flex: 1, backgroundColor: colors.white, borderWidth: 1, borderColor: GARIS, borderRadius: 12, padding: 12, gap: 4 },
-miniLabel: { fontFamily: fonts.regular, fontSize: sizes.caption, color: colors.textDark },
-miniValue: { fontFamily: fonts.bold, fontSize: sizes.bodyLarge, color: colors.black },
-miniGreen: { fontFamily: fonts.regular, fontSize: sizes.caption, color: colors.success },
-miniNote: { fontFamily: fonts.regular, fontSize: sizes.caption, color: '#434655' },
-section: { backgroundColor: colors.white, borderWidth: 1, borderColor: GARIS, borderRadius: 16, padding: 14, gap: 12 },
-sectionTitle: { fontFamily: fonts.bold, fontSize: sizes.bodyLarge, color: '#181C1F' },
-sectionSub: { fontFamily: fonts.regular, fontSize: sizes.caption, color: colors.textDark },
-periode: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.chipInactive, borderRadius: 8, padding: 12 },
-periodeLabel: { fontFamily: fonts.regular, fontSize: sizes.caption, color: colors.textDark },
-periodeChip: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.primaryBlue, borderRadius: 4, paddingHorizontal: 8, paddingVertical: 3 },
-periodeChipText: { fontFamily: fonts.regular, fontSize: sizes.caption, color: colors.primaryBlue },
-tableBox: { borderWidth: 1, borderColor: '#E5E8EC', borderRadius: 12 },
-tr: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: '#EBEEF2' },
-trHead: { backgroundColor: colors.chipInactive },
-cell: { fontFamily: fonts.regular, fontSize: sizes.caption, color: colors.textDark, paddingVertical: 10, paddingHorizontal: 8 },
-cellFirst: { width: 162, color: colors.black },
-cellNum: { width: 78, textAlign: 'right' },
-cellLast: { color: colors.primaryBlue, backgroundColor: colors.infoTint },
-bold: { fontFamily: fonts.bold, color: colors.black },
-catatan: { fontFamily: fonts.regular, fontSize: sizes.caption, color: colors.textDark },
-unduh: { backgroundColor: colors.primaryBlue, borderRadius: 12, alignItems: 'center', paddingVertical: 12 },
-unduhText: { fontFamily: fonts.regular, fontSize: sizes.bodySmall, color: colors.white },
-aksiRow: { flexDirection: 'row', gap: 10 },
-aksi: { flex: 1, backgroundColor: colors.chipInactive, borderRadius: 20, alignItems: 'center', paddingVertical: 11 },
-aksiText: { fontFamily: fonts.regular, fontSize: sizes.caption, color: colors.black },
-kosong: { backgroundColor: colors.white, borderRadius: 12, padding: 16 },
-kosongText: { fontFamily: fonts.regular, fontSize: sizes.bodySmall, color: colors.textSecondary },
-support: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.white, borderWidth: 1, borderColor: '#EBEEF2', borderRadius: 16, padding: 14 },
-supportIcon: { width: 32, height: 32, borderRadius: 8, backgroundColor: colors.accent },
-supportText: { flex: 1, gap: 2 },
-supportTitle: { fontFamily: fonts.regular, fontSize: sizes.bodySmall, color: '#181C1F' },
-supportSub: { fontFamily: fonts.regular, fontSize: sizes.caption, color: colors.textDark },
-supportBtn: { backgroundColor: colors.primaryBlue, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 7 },
-supportBtnText: { fontFamily: fonts.bold, fontSize: sizes.caption, color: colors.white },
-overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
-sheet: { backgroundColor: colors.white, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 24, paddingBottom: 36, alignItems: 'center', gap: 12 },
-centang: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.success, alignItems: 'center', justifyContent: 'center' },
-centangText: { fontFamily: fonts.bold, fontSize: 28, color: colors.white },
-sheetTitle: { fontFamily: fonts.bold, fontSize: 24, color: colors.black },
-sheetSub: { fontFamily: fonts.regular, fontSize: sizes.caption, color: colors.textDark },
-fileCard: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.background, borderRadius: 12, padding: 16, marginTop: 4 },
-fileIcon: { width: 44, height: 44, borderRadius: 8, backgroundColor: colors.success, alignItems: 'center', justifyContent: 'center' },
-fileIconText: { fontFamily: fonts.bold, fontSize: sizes.caption, color: colors.white },
-fileInfo: { flex: 1, gap: 2 },
-fileName: { fontFamily: fonts.bold, fontSize: sizes.bodySmall, color: colors.black },
-fileMeta: { fontFamily: fonts.regular, fontSize: sizes.caption, color: colors.textDark },
-bukaBtn: { width: '100%', backgroundColor: colors.primaryBlue, borderRadius: 8, alignItems: 'center', paddingVertical: 14 },
-bukaText: { fontFamily: fonts.bold, fontSize: sizes.bodyLarge, color: colors.white },
-tutupBtn: { width: '100%', alignItems: 'center', paddingVertical: 10 },
-tutupText: { fontFamily: fonts.bold, fontSize: sizes.bodyLarge, color: colors.textDark },
+const refreshMs = 5 * 60 * 1000;
+async function load(mode, id, page, signal, year, item) {
+  const url = process.env.EXPO_PUBLIC_SUPABASE_URL?.replace(/\/+$/, '');
+  const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!url || !key) throw Error('Konfigurasi Supabase belum lengkap.');
+  const query = new URLSearchParams({ mode, id: id || '', page: String(page) });
+  if (mode === 'detail' && item) {
+    query.set('title', item.title);
+    query.set('source', String(item.source || ''));
+    query.set('subject', String(item.subject || ''));
+  }
+  if (year) query.set('year',year);
+  const response = await fetch(url + '/functions/v1/katalog-bps?' + query, {headers:{apikey:key},signal});
+  const result = await response.json();
+  if (!response.ok) throw Error(result.error || 'Katalog gagal dimuat.');
+  return result;
+}
+function Button({ label, onPress }) {
+  return <Pressable accessibilityRole="button" style={s.button} onPress={onPress}><Text style={s.link}>{label}</Text></Pressable>;
+}
+export default function TabelStatistikScreen({ navigation, route }) {
+  const [stack, setStack] = useState([root]);
+  const [pdrb, setPdrb] = useState(route?.params?.detail === 'pdrb');
+  const [group, setGroup] = useState(null);
+  const [reload, setReload] = useState(0);
+  const [state, setState] = useState({key:'', data:null, loading:true, error:''});
+  useEffect(() => {
+    if (!route?.params?.bukaInflasi) return;
+    setPdrb(false);
+    setGroup(null);
+    setStack([root, {mode:'detail',id:'NDE0IzI=',source:2,subject:'536',page:1,
+      title:'Tingkat Inflasi Year on Year (y-on-y) menurut Kelompok Pengeluaran'}]);
+    navigation.setParams({bukaInflasi:undefined});
+  }, [navigation,route?.params?.bukaInflasi]);
+  const node = stack[stack.length - 1];
+  const queryKey = JSON.stringify([node.mode,node.id,node.page,group,node.year]);
+  const goBack = useCallback(() => {
+    if (pdrb) { setPdrb(false); return true; }
+    if (stack.length > 1) { setStack(old => old.slice(0,-1)); return true; }
+    if (group) { setGroup(null); return true; }
+    return false;
+  }, [pdrb,stack.length,group]);
+  useFocusEffect(useCallback(() => {
+    const listener = BackHandler.addEventListener('hardwareBackPress', goBack);
+    return () => listener.remove();
+  }, [goBack]));
+  useFocusEffect(useCallback(() => {
+    if (pdrb) return undefined;
+    const controller = new AbortController();
+    let running = false;
+    async function refresh() {
+      if (running || AppState.currentState === 'background') return;
+      running = true;
+      setState(old => ({key:queryKey, data:old.key === queryKey ? old.data : null, loading:true,error:''}));
+      try {
+        const data = await load(node.mode,node.id,node.page,controller.signal,node.year,node);
+        if (node.mode === 'kelompok' && group) {
+          const subjects = [];
+          let page = 1;
+          let batch;
+          do {
+            batch = await load('subjek',group,page++,controller.signal);
+            subjects.push(...batch.items);
+          } while (page <= batch.pages);
+          data.subjects = subjects;
+        }
+        if (!controller.signal.aborted) setState({key:queryKey,data,loading:false,error:''});
+      } catch (err) {
+        if (!controller.signal.aborted) setState(old => ({...old,loading:false,error:err.message}));
+      } finally { running = false; }
+    }
+    refresh();
+    const timer = setInterval(refresh,refreshMs);
+    const listener = AppState.addEventListener('change', value => { if (value === 'active') refresh(); });
+    return () => { controller.abort(); clearInterval(timer); listener.remove(); };
+  }, [node,group,queryKey,reload,pdrb]));
+  const data = state.key === queryKey ? state.data : null;
+  const error = state.key === queryKey && state.error;
+  const next = target => { setStack(old => [...old,{...target,page:1}]); };
+  const pageTo = page => setStack(old => [...old.slice(0,-1),{...node,page}]);
+  const retry = () => setReload(old => old + 1);
+  if (pdrb) return <TabelPdrbDetail onBack={() => setPdrb(false)} />;
+  return <View style={s.screen}>
+    <ScreenHeader title={node.title} subtitle="BPS Kabupaten Gresik" onBack={() => { if (!goBack()) navigation.goBack(); }} />
+    <ScrollView key={node.mode + (node.id || '') + node.page} contentContainerStyle={s.content}
+      refreshControl={<RefreshControl refreshing={state.loading} onRefresh={retry} />}>
+      {error && node.mode !== 'detail' ? <Button label={error + ' Ketuk untuk mencoba lagi.'} onPress={retry} /> : null}
+      {node.mode === 'kelompok' && <>
+        {(data?.items || []).map(item => {
+          const theme = categoryTheme(item.title);
+          const expanded = group === item.id;
+          return <View key={item.id} style={[s.card,expanded && s.expanded]}>
+            <Pressable accessibilityRole="button" accessibilityState={{expanded}}
+              onPress={() => setGroup(expanded ? null : item.id)}
+              style={({pressed}) => [s.row,pressed && s.pressed]}>
+              <View style={[s.iconTile,{backgroundColor:theme.tint}]}>
+                <IkonTabel name={theme.icon} color={theme.ink} size={25}/>
+              </View>
+              <Text style={s.title}>{item.title}</Text>
+              <IkonTabel name={expanded ? 'up' : 'down'} size={18}/>
+            </Pressable>
+            {expanded && <View style={s.subjects}>
+              {data.subjects?.length ? data.subjects.map(sub =>
+                <Button key={sub.id} label={sub.title} onPress={() => next({mode:'tabel',id:sub.id,title:sub.title})}/>
+              ) : <Text style={s.note}>Belum ada subjek.</Text>}
+            </View>}
+          </View>;
+        })}
+      </>}
+      {node.mode === 'tabel' && data?.items?.map(item => <View style={s.card} key={item.id}>
+        <Button label={item.title} onPress={() => next({mode:'detail',id:item.id,title:item.title,subject:node.id,source:item.source,date:item.date})}/>
+        {!!item.date && <Text style={s.note}>Diperbarui BPS · {item.date}</Text>}
+      </View>)}
+      {data?.items?.length === 0 && <Text style={s.note}>Belum ada tabel atau kategori untuk pilihan ini.</Text>}
+      {data?.pages > 1 && <View style={s.pager}>
+        {node.page > 1 && <Button label="Sebelumnya" onPress={() => pageTo(node.page-1)}/>}
+        <Text>{node.page} / {data.pages}</Text>
+        {node.page < data.pages && <Button label="Berikutnya" onPress={() => pageTo(node.page+1)}/>}
+      </View>}
+      {node.mode === 'detail' && <MatriksBps key={node.id} node={node} data={data} error={error}
+        retry={retry} onYear={year=>setStack(old=>[...old.slice(0,-1),{...node,year}])}/>}
+    </ScrollView>
+  </View>;
+}
+const s = StyleSheet.create({
+  screen: {flex:1,backgroundColor:'#F4F7FA'},
+  content: {paddingHorizontal:16,paddingTop:14,paddingBottom:36,gap:12},
+  card: {backgroundColor:'white',borderRadius:17,borderWidth:1,borderColor:'#D7E1E9',overflow:'hidden'},
+  expanded: {borderColor:'#A4C3D8'}, subjects: {borderTopWidth:1,borderColor:'#E1EAF1',paddingHorizontal:6},
+  row: {minHeight:76,flexDirection:'row',alignItems:'center',paddingHorizontal:15,paddingVertical:12,gap:12},
+  iconTile: {width:42,height:42,borderRadius:13,alignItems:'center',justifyContent:'center'},
+  title: {flex:1,fontSize:17,lineHeight:23,fontWeight:'700',color:'#142F46'},
+  button: {minHeight:48,flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:10,paddingHorizontal:14,paddingVertical:12},
+  pressed: {backgroundColor:'#EAF3FA'}, link: {flexShrink:1,fontSize:15,lineHeight:21,color:'#214E70',fontWeight:'500'},
+  note: {color:'#516978',fontSize:13,paddingHorizontal:14,paddingBottom:12},
+  pager: {flexDirection:'row',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap'}
 });

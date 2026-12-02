@@ -16,6 +16,7 @@ import { useIsFocused } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../theme/colors';
 import { fonts } from '../theme/typography';
+import RiwayatInflasi from '../components/RiwayatInflasi';
 import GrafikPertumbuhan from '../components/GrafikPertumbuhan';
 import { formatIndikator, indikatorStrategis } from '../data/indikatorStrategis';
 import useBpsQuery from '../hooks/useBpsQuery';
@@ -74,12 +75,13 @@ function IndicatorSummary({ item, row, status, navigation }) {
           {status === 'loading' ? 'Memuat angka terbaru…' : 'Angka terbaru belum tersedia.'}
         </Text>
       )}
+      {item.id === 'inflasi' && <RiwayatInflasi navigation={navigation} />}
       {item.id === 'ekonomi' && (
         <>
           <RiwayatEkonomi current={row} />
           <Pressable accessibilityRole="button" style={styles.detailsButton}
-            onPress={() => navigation.navigate('DetailDataStrategis')}>
-            <Text style={styles.detailsText}>Buka tabel PDRB</Text>
+            onPress={() => navigation.navigate('Beranda', { screen: 'TabelStatistik' })}>
+            <Text style={styles.detailsText}>Buka Tabel Statistik</Text>
           </Pressable>
         </>
       )}

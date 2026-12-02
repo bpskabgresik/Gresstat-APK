@@ -1,10 +1,10 @@
 import { ekonomi, penduduk, pendidikan, inflasi } from '../assets/icons';
 
 export const indikatorStrategis = [
-  { id: 'ekonomi', label: 'Ekonomi (y-on-y)', title: 'Pertumbuhan Ekonomi Gresik', categoryId: 'ekonomi', unit: '%', icon: ekonomi },
-  { id: 'penduduk', label: 'Jumlah Penduduk', title: 'Jumlah Penduduk Kabupaten Gresik', categoryId: 'kependudukan', unit: 'jiwa', icon: penduduk },
-  { id: 'ipm', label: 'IPM', title: 'Indeks Pembangunan Manusia (IPM)', categoryId: 'sosial', unit: '', icon: pendidikan },
   { id: 'inflasi', label: 'Inflasi Tahunan', title: 'Inflasi Gresik (y-on-y)', categoryId: 'ekonomi', unit: '%', icon: inflasi },
+  { id: 'ekonomi', label: 'Ekonomi (y-on-y)', title: 'Pertumbuhan Ekonomi Gresik', categoryId: 'ekonomi', unit: '%', icon: ekonomi },
+  { id: 'ipm', label: 'IPM', title: 'Indeks Pembangunan Manusia (IPM)', categoryId: 'sosial', unit: '', icon: pendidikan },
+  { id: 'penduduk', label: 'Jumlah Penduduk', title: 'Jumlah Penduduk Kabupaten Gresik', categoryId: 'kependudukan', unit: 'jiwa', icon: penduduk },
 ];
 
 const integer = new Intl.NumberFormat('id-ID');

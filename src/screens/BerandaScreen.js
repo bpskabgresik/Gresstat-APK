@@ -12,9 +12,7 @@ import { getIndikatorStrategis } from '../services/indikatorStrategisBps';
 import { colors } from '../theme/colors';
 import { fonts, sizes } from '../theme/typography';
 import BannerKbli from '../components/BannerKbli';
-import CekUsaha from '../components/CekUsaha';
 import KartuPst from '../components/KartuPst';
-import { kbli } from '../data/kbli';
 
 export default function BerandaScreen({ navigation }) {
   const isFocused = useIsFocused();
@@ -32,7 +30,6 @@ export default function BerandaScreen({ navigation }) {
           <BannerBerita items={banner} />
           <LayananRow />
           <BannerKbli />
-          <CekUsaha items={kbli} />
           <View style={styles.indikator}>
             <View style={styles.sectionHeader}>
               <View style={styles.sectionHeading}>
