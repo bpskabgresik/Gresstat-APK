@@ -32,7 +32,9 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "sinkron:uji": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/sinkron-indikator-bps.mjs --uji-inflasi --dry-run"
+    "sinkron:uji": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/sinkron-indikator-bps.mjs --uji-inflasi --dry-run",
+    "sinkron:brs:uji": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/sinkron-brs-bps.mjs --dry-run",
+    "sinkron:brs": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/sinkron-brs-bps.mjs"
   },
   "private": true,
   "devDependencies": {

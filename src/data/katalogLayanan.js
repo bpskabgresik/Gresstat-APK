@@ -11,7 +11,7 @@ export const katalogLayanan = [
   { id: 'konsultasi', label: 'Konsultasi Statistik', category: 'Konsultasi', description: 'Siapkan pertanyaan tentang indikator, kebutuhan data, atau metode pengolahan untuk layanan PST Gresik.', route: 'KonsultasiPst' },
   { id: 'data-strategis', label: 'Data Strategis', category: 'Data & Rilis', description: 'Lihat indikator prioritas seperti PDRB, jumlah penduduk, dan IPM dalam satu daftar.', route: 'Data Strategis' },
   { id: 'publikasi', label: 'Publikasi BPS', category: 'Data & Rilis', description: 'Telusuri buku statistik, katalog, dan dokumen PDF BPS Kabupaten Gresik.', route: 'Publikasi' },
-  { id: 'brs', label: 'Berita Statistik (BRS)', category: 'Data & Rilis', description: 'Baca ringkasan indikator dari rilis statistik resmi BPS Kabupaten Gresik.', route: 'DetailBrs', params: { releaseId: 'brs-pertumbuhan-ekonomi' } },
+  { id: 'brs', label: 'Berita Statistik (BRS)', category: 'Data & Rilis', description: 'Baca rilis statistik resmi terbaru BPS Kabupaten Gresik.', route: 'DetailBrs', params: { releaseId: 'terbaru' } },
   { id: 'romantik', label: 'Romantik', category: 'Portal', description: 'Layanan rekomendasi kegiatan statistik sektoral.', url: 'https://romantik.web.bps.go.id/' },
   { id: 'indah', label: 'INDAH', category: 'Portal', description: 'Rujukan untuk standar data dan metadata kegiatan statistik.', url: 'https://indah.bps.go.id/' },
   { id: 'silastik', icon: 'sipotik', label: 'SILASTIK', category: 'Portal', description: 'Akses Sistem Informasi Layanan Statistik BPS.', url: 'https://silastik.bps.go.id/v3/index.php/site/login/' },

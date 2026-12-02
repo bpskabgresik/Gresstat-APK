@@ -325,10 +325,26 @@ export default function PublikasiScreen({ navigation }) {
             <Button label="Muat ulang BRS" onPress={reloadBrs} />
             {visibleReleases.map((item) => (
               <View key={item.id} style={styles.card}>
-                <Text style={styles.blueBold}>BPS Kabupaten Gresik</Text>
+                <Text style={styles.blueBold}>{item.subject}</Text>
                 <Text style={styles.bookTitle}>{item.title}</Text>
-                <Text style={styles.caption}>Periode {item.dataYear} · Rilis {item.date}</Text>
-                <Button label="Detail" onPress={() => navigation.navigate('DetailBrs', { releaseId: item.id })} />
+                <View style={styles.meta}>
+                  <View style={styles.iconRow}>
+                    <Icon name="calendar" />
+                    <Text style={styles.caption}>Rilis {item.date}</Text>
+                  </View>
+                  {item.size && (
+                    <View style={styles.iconRow}>
+                      <Icon name="document" />
+                      <Text style={styles.caption}>{item.size}</Text>
+                    </View>
+                  )}
+                </View>
+                <View style={[styles.cardActions, styles.alignRight]}>
+                  <Button label="Detail" onPress={() => navigation.navigate('DetailBrs', { releaseId: item.id })} />
+                  {item.source === 'api' && (
+                    <Button label="PDF di BPS" icon="download" primary onPress={() => openBps(item.url)} />
+                  )}
+                </View>
               </View>
             ))}
           </>

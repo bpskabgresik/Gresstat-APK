@@ -39,3 +39,26 @@ jobs:
           BPS_WEBAPI_KEY: ${{ secrets.BPS_WEBAPI_KEY }}
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+
+  brs:
+    # Jadwal harian aktif bila Actions variable BRS_SYNC_ENABLED = true.
+    if: ${{ github.event_name == 'workflow_dispatch' || vars.BRS_SYNC_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Sinkronkan BRS
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && [ "$SIMPAN" != true ]; then
+            node scripts/sinkron-brs-bps.mjs --dry-run
+          else
+            node scripts/sinkron-brs-bps.mjs
+          fi
+        env:
+          NODE_OPTIONS: --disable-warning=MODULE_TYPELESS_PACKAGE_JSON
+          SIMPAN: ${{ inputs.simpan }}
+          BPS_WEBAPI_KEY: ${{ secrets.BPS_WEBAPI_KEY }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
