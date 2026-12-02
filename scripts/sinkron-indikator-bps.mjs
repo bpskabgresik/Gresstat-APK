@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
+import { BPS_API, buildBpsUrl } from '../src/config/api.config.js';
 
 const codes = ['ekonomi', 'penduduk', 'ipm', 'inflasi'];
 const months = 'januari februari maret april mei juni juli agustus september oktober november desember'.split(' ');
@@ -75,9 +76,9 @@ export async function sync() {
       throw new Error('Isi periodIds dari daftar tahun BPS untuk ' + item.kode);
     }
     try {
-      const url = 'https://webapi.bps.go.id/v1/api/list/model/data/domain/3525/var/' +
-        item.variable.id + '/th/' + ids.join(';') + '/key/' + encodeURIComponent(key) + '?lang=ind';
-      const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(25000) });
+      // Jangan mencetak `url`: berisi kunci WebAPI BPS.
+      const url = buildBpsUrl(['list', 'model', 'data'], { var: item.variable.id, th: ids }, key);
+      const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(BPS_API.TIMEOUT_MS) });
       if (!response.ok) throw new Error('Respons BPS gagal');
       const payload = await response.json();
       if (payload.status !== 'OK') throw new Error('Data BPS tidak tersedia');

@@ -1,11 +1,8 @@
-const project = process.env.EXPO_PUBLIC_SUPABASE_URL?.trim().replace(/\/+$/, '');
-const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
+import { getSupabaseConfig } from '../config/api.config';
 const sourcePattern = /^https:\/\/(?:gresikkab\.bps\.go\.id|infopublik\.id)\//;
 
 export async function getIndikatorStrategis({ bookId, signal } = {}) {
-  if (!project?.startsWith('https://') || !key?.startsWith('sb_publishable_')) {
-    throw new Error('Periksa pengaturan Supabase GresStat.');
-  }
+  const { url: project, headers } = getSupabaseConfig('Periksa pengaturan Supabase GresStat.');
 
   const query = ['select=kode,periode,nilai,url_sumber,infografis_id'];
   let table = 'indikator_strategis_terkini';
@@ -17,7 +14,7 @@ export async function getIndikatorStrategis({ bookId, signal } = {}) {
   }
 
   const response = await fetch(project + '/rest/v1/' + table + '?' + query.join('&'), {
-    headers: { apikey: key, Accept: 'application/json' },
+    headers,
     signal,
   });
 
@@ -48,11 +45,8 @@ export function susunGrafikEkonomi(history = [], current) {
 }
 
 export async function getRiwayatEkonomi({ signal } = {}) {
-  if (!project?.startsWith('https://') || !key?.startsWith('sb_publishable_')) {
-    throw new Error('Periksa pengaturan Supabase GresStat.');
-  }
+  const { url: project, headers } = getSupabaseConfig('Periksa pengaturan Supabase GresStat.');
 
-  const headers = { apikey: key, Accept: 'application/json' };
   async function read(path) {
     const res = await fetch(project + '/rest/v1/' + path, { headers, signal });
     if (!res.ok) throw new Error('Riwayat tidak bisa dimuat (HTTP ' + res.status + ').');

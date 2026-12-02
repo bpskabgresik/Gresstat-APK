@@ -1,5 +1,4 @@
-const projectUrl = process.env.EXPO_PUBLIC_SUPABASE_URL?.trim().replace(/\/+$/, '');
-const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
+import { getSupabaseConfig } from '../config/api.config';
 const numberFormat = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 });
 const dateFormat = new Intl.DateTimeFormat('id-ID', {
   day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
@@ -39,9 +38,7 @@ function mapBook(row) {
 }
 
 export async function getPublikasiBps({ bookId, signal } = {}) {
-  if (!projectUrl?.startsWith('https://') || !key?.startsWith('sb_publishable_')) {
-    throw new Error('Periksa URL dan publishable key Supabase di .env.local.');
-  }
+  const { url: projectUrl, headers } = getSupabaseConfig('Periksa URL dan publishable key Supabase di .env.local.');
 
   const query = [
     'select=nomor_publikasi,judul,nomor_katalog,tanggal_rilis,ukuran_mb,ringkasan,url_sumber',
@@ -50,7 +47,7 @@ export async function getPublikasiBps({ bookId, signal } = {}) {
   if (isNomorPublikasi(bookId)) query.push('nomor_publikasi=eq.' + bookId);
 
   const response = await fetch(projectUrl + '/rest/v1/publikasi_bps?' + query.join('&'), {
-    headers: { apikey: key, Accept: 'application/json' },
+    headers,
     signal,
   });
 

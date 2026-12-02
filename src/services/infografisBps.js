@@ -1,5 +1,4 @@
-const projectUrl = process.env.EXPO_PUBLIC_SUPABASE_URL?.trim().replace(/\/+$/, '');
-const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
+import { SUPABASE, getSupabaseConfig } from '../config/api.config';
 const sourcePattern = /^https:\/\/gresikkab\.bps\.go\.id\/(?:id|en)\/(?:infographic(?:[/?#]|$)|pressrelease\/)/;
 const idPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const dateFormat = new Intl.DateTimeFormat('id-ID', {
@@ -13,7 +12,7 @@ function getImageUrl(value) {
     if (url.protocol !== 'https:' || url.username || url.password) return null;
 
     const isBps = url.hostname === 'bps.go.id' || url.hostname.endsWith('.bps.go.id');
-    const isPublicStorage = projectUrl && url.origin === new URL(projectUrl).origin &&
+    const isPublicStorage = SUPABASE.URL && url.origin === new URL(SUPABASE.URL).origin &&
       url.pathname.startsWith('/storage/v1/object/public/');
     return isBps || isPublicStorage ? url.href : null;
   } catch {
@@ -47,9 +46,7 @@ function mapInfographic(row) {
 }
 
 export async function getInfografisBps({ bookId, signal } = {}) {
-  if (!projectUrl?.startsWith('https://') || !key?.startsWith('sb_publishable_')) {
-    throw new Error('Periksa URL dan publishable key Supabase di .env.local.');
-  }
+  const { url: projectUrl, headers } = getSupabaseConfig('Periksa URL dan publishable key Supabase di .env.local.');
 
   const query = [
     'select=id,judul,topik,tahun_data,tanggal_rilis,ringkasan,url_sumber,url_gambar',
@@ -61,7 +58,7 @@ export async function getInfografisBps({ bookId, signal } = {}) {
   }
 
   const response = await fetch(projectUrl + '/rest/v1/infografis_bps?' + query.join('&'), {
-    headers: { apikey: key, Accept: 'application/json' },
+    headers,
     signal,
   });
   if (!response.ok) throw new Error('Supabase mengembalikan HTTP ' + response.status + '.');

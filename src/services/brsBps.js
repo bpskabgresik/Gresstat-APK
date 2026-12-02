@@ -1,5 +1,4 @@
-const projectUrl = process.env.EXPO_PUBLIC_SUPABASE_URL?.trim().replace(/\/+$/, '');
-const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
+import { getSupabaseConfig } from '../config/api.config';
 const decimal = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const dateFormat = new Intl.DateTimeFormat('id-ID', {
   day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
@@ -69,9 +68,7 @@ export function compareBrs(release, releases) {
 }
 
 export async function getBrsBps({ signal } = {}) {
-  if (!projectUrl?.startsWith('https://') || !key?.startsWith('sb_publishable_')) {
-    throw new Error('Periksa URL dan publishable key Supabase di .env.local.');
-  }
+  const { url: projectUrl, headers } = getSupabaseConfig('Periksa URL dan publishable key Supabase di .env.local.');
 
   const columns = [
     'id', 'judul', 'tahun_data', 'tanggal_rilis', 'ringkasan', 'url_sumber',
@@ -79,7 +76,7 @@ export async function getBrsBps({ signal } = {}) {
     'pangsa_industri_pengolahan_persen',
   ].join(',');
   const response = await fetch(projectUrl + '/rest/v1/brs_bps?select=' + columns + '&order=tanggal_rilis.desc,id.desc', {
-    headers: { apikey: key, Accept: 'application/json' },
+    headers,
     signal,
   });
 

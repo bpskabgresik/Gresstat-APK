@@ -1,20 +1,25 @@
 [
- {
-  "kode": "inflasi",
-  "sourceUrl": "https://gresikkab.bps.go.id/id/statistics-table/2/NDE0IzI%3D/tingkat-inflasi-year-on-year--y-on-y--menurut-kelompok-pengeluaran.html",
-  "variable": {
-    "id": "414",
-    "label": "Tingkat Inflasi Year on Year (y-on-y) menurut Kelompok Pengeluaran"
+  {
+    "kode": "ekonomi",
+    "sourceUrl": "https://gresikkab.bps.go.id/id/statistics-table",
+    "variable": {
+      "id": "",
+      "label": ""
+    },
+    "geography": {
+      "id": "",
+      "label": ""
+    },
+    "measure": {
+      "id": "",
+      "label": ""
+    },
+    "allYear": {
+      "id": "",
+      "label": ""
+    },
+    "periodIds": []
   },
-  "geography": {
-    "id": "0",
-    "label": "Umum"
-  },
-  "measure": {
-    "id": "661",
-    "label": "Inflasi"
-  }
-},
   {
     "kode": "penduduk",
     "sourceUrl": "https://gresikkab.bps.go.id/id/statistics-table?subject=519",
@@ -33,7 +38,8 @@
     "allYear": {
       "id": "",
       "label": ""
-    }
+    },
+    "periodIds": []
   },
   {
     "kode": "ipm",
@@ -53,22 +59,26 @@
     "allYear": {
       "id": "",
       "label": ""
-    }
+    },
+    "periodIds": []
   },
   {
     "kode": "inflasi",
     "sourceUrl": "https://gresikkab.bps.go.id/id/statistics-table/2/NDE0IzI%3D/tingkat-inflasi-year-on-year--y-on-y--menurut-kelompok-pengeluaran.html",
     "variable": {
-      "id": "",
-      "label": ""
+      "id": "414",
+      "label": "Tingkat Inflasi Year on Year (y-on-y) menurut Kelompok Pengeluaran"
     },
     "geography": {
-      "id": "",
-      "label": ""
+      "id": "0",
+      "label": "Umum"
     },
     "measure": {
-      "id": "",
-      "label": ""
-    }
+      "id": "661",
+      "label": "Inflasi"
+    },
+    "periodIds": [
+      "126"
+    ]
   }
 ]
