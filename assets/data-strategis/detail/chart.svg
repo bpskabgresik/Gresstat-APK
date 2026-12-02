@@ -1,0 +1,18 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="356.25" height="148" viewBox="0 0 356.25 148" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Group 1">
+<path id="Vector 3" d="M88 102.5L6 119.5V148H350.5V6.5L289.5 31.5L156 85L88 102.5Z" fill="#2563EB" fill-opacity="0.1"/>
+<g id="Vector 2">
+<use xlink:href="#stroke0_0_49" stroke="#102D67"/>
+<use xlink:href="#stroke0_0_49" stroke="black" stroke-opacity="0.2"/>
+</g>
+<circle id="Ellipse 2" cx="7" cy="118" r="7" fill="#F97316"/>
+<circle id="Ellipse 3" cx="85.25" cy="102" r="7" fill="#F97316"/>
+<circle id="Ellipse 5" cx="219.25" cy="62" r="7" fill="#F97316"/>
+<circle id="Ellipse 6" cx="289" cy="32" r="7" fill="#F97316"/>
+<circle id="Ellipse 7" cx="349.25" cy="7" r="7" fill="#F97316"/>
+<circle id="Ellipse 4" cx="153.25" cy="86" r="7" fill="#F97316"/>
+</g>
+<defs>
+<path id="stroke0_0_49" d="M7.5 118L76.2033 103L156.271 84.5L219.292 62.5L282.313 34.5L350.5 7" stroke-width="4" stroke-linecap="round"/>
+</defs>
+</svg>

@@ -1,0 +1,19 @@
+[
+  {
+    "kode": "inflasi",
+    "sourceUrl": "https://gresikkab.bps.go.id/id/statistics-table/2/NDE0IzI%3D/tingkat-inflasi-year-on-year--y-on-y--menurut-kelompok-pengeluaran.html",
+    "variable": {
+      "id": "414",
+      "label": "Tingkat Inflasi Year on Year (y-on-y) menurut Kelompok Pengeluaran"
+    },
+    "geography": {
+      "id": "0",
+      "label": "Umum"
+    },
+    "measure": {
+      "id": "661",
+      "label": "Inflasi"
+    },
+    "periodIds": ["126"]
+  }
+]

@@ -1,0 +1,20 @@
+# GresStat · Beranda dan indikator strategis
+
+## Pasang di proyek
+
+1. Buat cadangan lokal dari perubahan yang belum disimpan. Ekstrak ZIP di folder yang berisi `package.json`. Jika layar Beranda sudah dikustomisasi, gabungkan perubahan pada `BerandaScreen.js` dengan versi lokal.
+2. Paket memakai hook `useBpsQuery` dari tahap BRS, grafik dari tahap Grafik Indikator Prioritas, serta komponen pratinjau dan layanan data dari tahap Infografis Supabase. Pastikan ketiga tahap itu sudah terpasang. Struktur navigator yang dipakai adalah tab `Data Strategis` dan layar root `DetailInfografis`.
+3. Jalankan isi `supabase/migrations/20261130120000_indikator_strategis.sql` dari SQL Editor. Tabel `public.infografis_bps` dan dua entri awalnya harus sudah ada. Migrasi membuat empat indikator yang tersedia tanpa login dan menyetel tautan infografik ekonomi serta IPM sesuai tautan Gresik yang diberikan.
+4. Gunakan `.env.local` yang sudah dipakai untuk Supabase, lalu jalankan `npx expo start -c`. Uji lima pintasan Layanan Beranda, keempat kartu indikator, tombol sumber, dan kembali dari layar visual ke Data Strategis. Tabel PDRB tetap tersedia dari Data Strategis.
+
+Data awal menampilkan ekonomi 2025 (4,91%), penduduk 2024 (1.327.497 jiwa), IPM 2025 (79,69) dan inflasi Oktober 2026 (3,07% y-on-y). Inflasi Oktober merujuk pada berita InfoPublik yang mengutip BRS BPS Gresik. Jumlah penduduk memakai baris total Kabupaten Gresik pada tabel 2024. Kedua indikator itu menampilkan visual ringkasan GresStat dengan tautan sumber. Ekonomi dan IPM menggunakan detail Infografis Supabase.
+
+## Menyalakan sinkronisasi WebAPI BPS
+
+1. Daftar di [WebAPI BPS](https://webapi.bps.go.id/developer/), lalu verifikasi seri untuk domain Kabupaten Gresik `3525` di [dokumentasi WebAPI](https://webapi.bps.go.id/documentation/). Cari empat variabel yang sesuai. Periksa isi respons langsung untuk `var`, `vervar`, `turvar`, `tahun` dan `turtahun`.
+2. Salin `scripts/seri-bps.example.json` menjadi `scripts/seri-bps.json`. Untuk setiap seri, salin nilai `val` sebagai string ke `id`, salin `label` dari respons WebAPI, lalu tentukan `sourceUrl` yang mewakili seri tersebut. Pilih total kabupaten dan satuan yang cocok. Ekonomi memakai laju pertumbuhan tahunan PDRB ADHK. Penduduk memakai jumlah jiwa, IPM memakai nilai indeks, dan inflasi memakai IHK umum y-on-y per bulan. Untuk ekonomi, penduduk, dan IPM, isi `allYear` dengan dimensi periode tahunan. Inflasi membaca subperiode dengan label bulan bahasa Indonesia. Jika API memakai label subperiode lain atau membatasi tahun dalam satu respons, sesuaikan pembaca dengan respons aktual sebelum mengaktifkan jadwal.
+3. Di repo GitHub yang berisi proyek, simpan `BPS_WEBAPI_KEY` dan `SUPABASE_SECRET_KEY` sebagai **Actions secrets**. Gunakan secret key Supabase awalan `sb_secret_`. Simpan `SUPABASE_URL` sebagai **Actions variable** dengan URL proyek. Simpan kunci hanya di GitHub Actions. Setelah konfigurasi seri diverifikasi, set **Actions variable** `BPS_SYNC_ENABLED` ke `true`.
+4. Jalankan workflow **Sinkron Indikator GresStat** secara manual, periksa hasilnya, lalu biarkan jadwal berjalan setiap hari sekitar **06.27 WIB**. GitHub menjalankan jadwal dari branch default. Buka ulang Beranda dan Data Strategis untuk membaca periode terbaru.
+5. Untuk mengaitkan infografik resmi ke periode baru, tambahkan entri di `infografis_bps` dan isi `infografis_id` pada baris indikator periode yang sama. Selama belum ditautkan, aplikasi membuka visual GresStat untuk periode tersebut. Jika nilainya direvisi, sinkronisasi memakai sumber seri dan melepaskan tautan visual lama agar angka sebelum revisi tidak ikut ditampilkan.
+
+Jadwal belum diaktifkan di repositori. Pemetaan seri, migrasi Supabase, dan hasil Android perlu diverifikasi pada proyek GresStat.

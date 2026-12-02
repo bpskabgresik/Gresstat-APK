@@ -1,0 +1,31 @@
+const project = process.env.EXPO_PUBLIC_SUPABASE_URL?.trim().replace(/\/+$/, '');
+const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
+const sourcePattern = /^https:\/\/(?:gresikkab\.bps\.go\.id|infopublik\.id)\//;
+
+export async function getIndikatorStrategis({ bookId, signal } = {}) {
+  if (!project?.startsWith('https://') || !key?.startsWith('sb_publishable_')) {
+    throw new Error('Periksa pengaturan Supabase GresStat.');
+  }
+
+  const query = ['select=kode,periode,nilai,url_sumber,infografis_id'];
+  let table = 'indikator_strategis_terkini';
+  if (bookId !== undefined) {
+    const match = /^(ekonomi|penduduk|ipm|inflasi):(\d{4}-\d{2}-\d{2})$/.exec(bookId);
+    if (!match) return [];
+    table = 'indikator_strategis_bps';
+    query.push('kode=eq.' + match[1], 'periode=eq.' + match[2]);
+  }
+
+  const response = await fetch(project + '/rest/v1/' + table + '?' + query.join('&'), {
+    headers: { apikey: key, Accept: 'application/json' },
+    signal,
+  });
+
+  if (!response.ok) throw new Error('Supabase mengembalikan HTTP ' + response.status + '.');
+  const rows = await response.json();
+  if (!Array.isArray(rows) || rows.some((row) =>
+    !Number.isFinite(row?.nilai) || !/^\d{4}-\d{2}-\d{2}$/.test(row.periode) ||
+    !Number.isFinite(Date.parse(row.periode)) || !sourcePattern.test(row.url_sumber)
+  )) throw new Error('Data indikator di Supabase belum sesuai.');
+  return rows;
+}

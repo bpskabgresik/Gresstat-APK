@@ -1,0 +1,6 @@
+node_modules
+.expo/
+.claude/
+dist/
+node_modules
+.env.local

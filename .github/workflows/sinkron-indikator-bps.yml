@@ -1,0 +1,40 @@
+name: Sinkron Indikator GresStat
+
+on:
+  workflow_dispatch:
+    inputs:
+      simpan:
+        description: Simpan hasil ke Supabase
+        type: boolean
+        default: false
+  schedule:
+    - cron: '27 23 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    if: ${{ github.event_name == 'workflow_dispatch' || vars.BPS_SYNC_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Sinkronkan indikator
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            if [ "$SIMPAN" = true ]; then
+              node scripts/sinkron-indikator-bps.mjs --uji-inflasi
+            else
+              node scripts/sinkron-indikator-bps.mjs --uji-inflasi --dry-run
+            fi
+          else
+            node scripts/sinkron-indikator-bps.mjs
+          fi
+        env:
+          SIMPAN: ${{ inputs.simpan }}
+          BPS_WEBAPI_KEY: ${{ secrets.BPS_WEBAPI_KEY }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}

@@ -1,0 +1,36 @@
+export const infographics = [
+  {
+    id: 'pdrb-visual',
+    preview: require('../../assets/publikasi/infografis/pdrb-preview.png'),
+    previewTitle: 'Statistik Ekonomi Maritim Kabupaten Gresik',
+    detailTitle: 'PDRB Gresik Q3-2024 Tumbuh 5,12% (y-on-y)',
+    summary: 'Prototipe menampilkan pertumbuhan PDRB Gresik sebesar 5,12% pada triwulan III 2024. Lembar pendamping menyoroti aktivitas pelabuhan, kontribusi sektor maritim, dan komoditas ekspor.',
+    title: 'PDRB Gresik Q3 2024 Menembus 84,2 T',
+    subjects: ['Ekonomi'],
+    tag: 'Ekonomi',
+    date: '15 Nov 2024',
+    views: '1,4 rb dilihat',
+    image: require('../../assets/publikasi/pdrb-visual.png'),
+  },
+  {
+    id: 'penduduk-visual',
+    summary: 'Contoh visual kependudukan yang membahas jumlah penduduk dan bonus demografi di Kabupaten Gresik.',
+    title: 'Bonus Demografi & 1,31 Juta Jiwa Penduduk',
+    subjects: ['Kependudukan'],
+    tag: 'Kependudukan',
+    date: '02 Okt 2024',
+    views: '980 dilihat',
+    image: require('../../assets/publikasi/penduduk-visual.png'),
+  },
+  {
+    id: 'inflasi-visual',
+    summary: 'Contoh visual yang merangkum angka inflasi dalam prototipe dan menempatkannya sebagai indikator perubahan harga.',
+    title: 'Laju Inflasi Terkendali 2,38%',
+    subjects: ['Ekonomi'],
+    tag: 'Harga & Inflasi',
+    date: '01 Sep 2024',
+    views: '2,1 rb dilihat',
+    image: require('../../assets/publikasi/inflasi-visual.png'),
+  },
+];
+

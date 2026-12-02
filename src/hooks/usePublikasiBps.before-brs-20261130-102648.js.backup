@@ -1,0 +1,37 @@
+import { useEffect, useState } from 'react';
+import { getPublikasiBps } from '../services/publikasiBps';
+
+export default function usePublikasiBps(bookId, enabled = true) {
+  const [attempt, setAttempt] = useState(0);
+  const requestKey = (bookId ?? 'list') + ':' + attempt;
+  const [result, setResult] = useState(null);
+
+  useEffect(() => {
+    if (!enabled) return undefined;
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => {
+      setResult({ requestKey, status: 'error', message: 'Koneksi ke Supabase habis waktu.' });
+      controller.abort();
+    }, 12000);
+
+    getPublikasiBps({ bookId, signal: controller.signal })
+      .then((books) => {
+        if (!controller.signal.aborted) setResult({ requestKey, status: 'ready', books });
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) setResult({ requestKey, status: 'error', message: error.message });
+      })
+      .finally(() => clearTimeout(timeout));
+
+    return () => {
+      clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [bookId, enabled, requestKey]);
+
+  return {
+    ...(result?.requestKey === requestKey ? result : { status: 'loading' }),
+    retry: () => setAttempt((count) => count + 1),
+  };
+}

@@ -1,0 +1,74 @@
+import { ScrollView, View, Text, StyleSheet } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { useIsFocused } from '@react-navigation/native';
+import HeaderBeranda from '../components/HeaderBeranda';
+import BannerBerita from '../components/BannerBerita';
+import LayananRow from '../components/LayananRow';
+import StatCard from '../components/StatCard';
+import { banner } from '../data/banner';
+import { layanan } from '../data/layanan';
+import { indikator } from '../data/indikator';
+import { colors } from '../theme/colors';
+import { fonts, sizes } from '../theme/typography';
+import BannerKbli from '../components/BannerKbli';
+import CekUsaha from '../components/CekUsaha';
+import KartuPst from '../components/KartuPst';
+import { kbli } from '../data/kbli';
+
+export default function BerandaScreen() {
+const isFocused = useIsFocused();
+// Dua kartu per baris, sesuai Figma
+const rows = [indikator.slice(0, 2), indikator.slice(2, 4)];
+
+return (
+<View style={styles.container}>
+{isFocused ? <StatusBar style="light" /> : null}
+<ScrollView showsVerticalScrollIndicator={false}>
+<HeaderBeranda />
+
+    <View style={styles.sections}>
+      <BannerBerita items={banner} />
+      <LayananRow items={layanan} />
+      <BannerKbli />
+      <CekUsaha items={kbli} />
+      <View style={styles.indikator}>
+        <View style={styles.sectionHeader}>
+          <View>
+            <Text style={styles.sectionTitle}>Indikator Strategis</Text>
+            <Text style={styles.sectionSub}>Pembaruan data makro berkala</Text>
+          </View>
+          <Text style={styles.link}>Lihat Semua</Text>
+        </View>
+        {rows.map((row, index) => (
+          <View key={index} style={styles.row}>
+            {row.map((item) => (
+              <StatCard
+                key={item.id}
+                label={item.label}
+                value={item.value}
+                badge={item.badge}
+                tone={item.tone}
+                icon={item.icon}
+              />
+            ))}
+          </View>
+        ))}
+      </View>
+    </View>
+    <KartuPst />
+  </ScrollView>
+</View>
+
+);
+}
+
+const styles = StyleSheet.create({
+container: { flex: 1, backgroundColor: colors.background },
+sections: { paddingTop: 16, paddingBottom: 32, gap: 24 },
+indikator: { paddingHorizontal: 24, gap: 16 },
+sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+sectionTitle: { fontFamily: fonts.bold, fontSize: sizes.subheading, color: colors.black },
+sectionSub: { fontFamily: fonts.regular, fontSize: sizes.bodySmall, color: colors.textDark, marginTop: 4 },
+link: { fontFamily: fonts.bold, fontSize: sizes.bodyLarge, color: colors.info },
+row: { flexDirection: 'row', gap: 16 },
+});
