@@ -7,3 +7,6 @@ dist/
 .env
 .env.*
 !.env.example
+
+# Berkas lokal Supabase CLI
+supabase/.temp/
