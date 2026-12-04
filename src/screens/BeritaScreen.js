@@ -4,7 +4,7 @@ import { Image } from 'expo-image';
 import { StatusBar } from 'expo-status-bar';
 import { useIsFocused } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { newsArchive, newsCategories } from '../data/berita';
+import { newsArchive } from '../data/berita';
 import { colors } from '../theme/colors';
 import { fonts } from '../theme/typography';
 import useBpsQuery from '../hooks/useBpsQuery';
@@ -77,7 +77,10 @@ export default function BeritaScreen({ navigation }) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('Semua');
   const [showFilters, setShowFilters] = useState(true);
+  const [batas, setBatas] = useState(20);
   const { items: newsItems = [], status, message, retry } = useBpsQuery(getBeritaBps);
+  // Kategori mengikuti data WebAPI (mis. Kegiatan Statistik).
+  const newsCategories = ['Semua', ...new Set(newsItems.map((item) => item.category).filter(Boolean))];
   const term = query.trim().toLowerCase();
   const results = newsItems.filter((item) =>
     (category === 'Semua' || item.category === category) &&
@@ -156,9 +159,14 @@ export default function BeritaScreen({ navigation }) {
                 <Text style={styles.blueBold}>Muat ulang berita</Text>
               </Pressable>
             </View>
-            {results.map((item) => (
+            {results.slice(0, batas).map((item) => (
               <NewsCard key={item.id} item={item} onOpen={() => openDetails(item.id)} />
             ))}
+            {results.length > batas && (
+              <Pressable accessibilityRole="button" style={styles.retry} onPress={() => setBatas((n) => n + 20)}>
+                <Text style={styles.blueBold}>Tampilkan {Math.min(20, results.length - batas)} berita lagi</Text>
+              </Pressable>
+            )}
             {results.length === 0 && (
               <View style={[styles.card, styles.cardContent]}>
                 <Text style={styles.title}>{newsItems.length ? 'Berita tidak ditemukan' : 'Belum ada berita'}</Text>

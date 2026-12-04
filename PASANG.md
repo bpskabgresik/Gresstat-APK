@@ -29,3 +29,23 @@ Tab **Publikasi → BRS** membaca tabel `public.rilis_brs`, yang diisi dari WebA
 4. Agar BRS baru masuk otomatis setiap hari, set **Actions variable** `BRS_SYNC_ENABLED` ke `true`. Job `brs` di workflow **Sinkron Indikator GresStat** memakai secret yang sama dengan sinkron indikator. Jalankan manual dengan opsi **Simpan hasil ke Supabase** untuk menyimpan; tanpa opsi itu job hanya uji baca.
 
 Tombol unduh di detail BRS membuka PDF resmi dari WebAPI BPS. ID BRS di WebAPI berbeda dengan ID di URL halaman web BPS, jadi URL halaman tidak dibentuk dari ID.
+
+## Konten dan tabel statistik dari WebAPI BPS
+
+Semua tab kini membaca data WebAPI BPS (domain `3525`) yang disalin ke Supabase oleh skrip sinkron. Kunci WebAPI hanya dipakai skrip, tidak ikut ke APK.
+
+| Bagian aplikasi | Tabel Supabase | Skrip |
+| --- | --- | --- |
+| Beranda & Data Strategis (ekonomi, penduduk, IPM, inflasi) | `indikator_strategis_bps` | `npm run sinkron:indikator` |
+| Publikasi → BRS | `rilis_brs` | `npm run sinkron:brs` |
+| Berita, Publikasi, Infografis | `rilis_berita`, `rilis_publikasi`, `rilis_infografis` | `npm run sinkron:konten` |
+| Tabel Statistik (± 990 tabel dinamis) | `tabel_statistik` | `npm run sinkron:tabel` |
+
+1. Terapkan migrasi: `npm run db:push` (CLI v3 memakai `--remote` untuk proyek yang ditautkan).
+2. Isi data: `npm run sinkron:semua`, atau satu per satu. Tambahkan `:uji` (mis. `npm run sinkron:konten:uji`) untuk uji baca tanpa menyimpan. Sinkron tabel memakan ± 15 menit karena WebAPI membatasi laju permintaan.
+3. Jadwal harian di GitHub Actions aktif bila Actions variable `BPS_SYNC_ENABLED` bernilai `true`.
+
+Catatan data:
+- WebAPI menerima paling banyak 3 tahun per permintaan; tabel statistik menyimpan 3 tahun terbaru, deret lengkap tetap di situs BPS.
+- Penduduk memakai proyeksi resmi (var 28, ribu jiwa → jiwa).
+- Laju PDRB 2023 pada var 38 berisi angka 100 (bukan laju), sehingga dilewati. Inflasi y-on-y dicocokkan dengan ringkasan BRS IHK karena sel November 2026 di var 414 berisi angka y-to-d.

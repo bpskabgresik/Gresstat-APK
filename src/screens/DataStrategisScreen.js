@@ -50,7 +50,6 @@ function IndicatorSummary({ item, row, status, navigation }) {
 
   return (
     <View style={styles.card}>
-      <Text style={styles.metricBlue}>Kabupaten Gresik</Text>
       <Text style={styles.cardTitle}>{item.title}</Text>
       {row ? (
         <>
@@ -65,9 +64,9 @@ function IndicatorSummary({ item, row, status, navigation }) {
               : { indicatorId: item.id, period: row.periode })}>
             <Text style={styles.detailsText}>{row.infografis_id ? 'Lihat infografis BPS' : 'Lihat visual indikator'}</Text>
           </Pressable>
-          <Pressable accessibilityRole="link" style={styles.detailsButton} onPress={openSource}>
+          {/* <Pressable accessibilityRole="link" style={styles.detailsButton} onPress={openSource}>
             <Text style={styles.detailsText}>{item.id === 'inflasi' ? 'Buka sumber data' : 'Buka sumber BPS'}</Text>
-          </Pressable>
+          </Pressable>*/}
         </>
       ) : (
         <Text style={styles.muted}>
@@ -78,8 +77,8 @@ function IndicatorSummary({ item, row, status, navigation }) {
         <>
           <RiwayatEkonomi current={row} />
           <Pressable accessibilityRole="button" style={styles.detailsButton}
-            onPress={() => navigation.navigate('DetailDataStrategis')}>
-            <Text style={styles.detailsText}>Buka tabel PDRB</Text>
+            onPress={() => navigation.navigate('TabelStatistik', { varId: 38 })}>
+            <Text style={styles.detailsText}>Buka tabel laju PDRB per lapangan usaha</Text>
           </Pressable>
         </>
       )}
@@ -102,14 +101,14 @@ function RiwayatEkonomi({ current }) {
           <Text style={styles.detailsText}>Coba muat ulang riwayat</Text>
         </Pressable>
       )}
-      {sources.map((url, index) => (
+      {/*{sources.map((url, index) => (
         <Pressable key={url} accessibilityRole="link" style={styles.detailsButton}
           onPress={() => Linking.openURL(url).catch(() => Alert.alert('Sumber belum bisa dibuka'))}>
           <Text style={styles.detailsText}>
             {sources.length === 1 ? 'Sumber deret historis' : 'Sumber historis ' + (index + 1)}
           </Text>
         </Pressable>
-      ))}
+      ))}*/}
     </>
   );
 }

@@ -7,7 +7,7 @@ import { useIsFocused } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { books } from '../data/publikasi';
 import usePublikasiBps from '../hooks/usePublikasiBps';
-import { isNomorPublikasi } from '../services/publikasiBps';
+import { isIdPublikasi, isNomorPublikasi } from '../services/publikasiBps';
 import { colors } from '../theme/colors';
 import { fonts } from '../theme/typography';
 
@@ -85,7 +85,8 @@ export default function DetailPublikasiScreen({ navigation, route }) {
   const isFocused = useIsFocused();
   const [copied, setCopied] = useState(false);
   const bookId = route.params?.bookId;
-  const isRemote = isNomorPublikasi(bookId);
+  // ID dari WebAPI (24 heksadesimal) atau nomor publikasi lama; selain itu data contoh lokal.
+  const isRemote = isIdPublikasi(bookId) || isNomorPublikasi(bookId);
   const { books: remoteBooks, status, message, retry } = usePublikasiBps(bookId, isRemote);
   const book = isRemote ? remoteBooks?.[0] : books.find((item) => item.id === bookId);
 
@@ -118,7 +119,7 @@ export default function DetailPublikasiScreen({ navigation, route }) {
 
   async function openPdfPage() {
     try {
-      await Linking.openURL(book.url);
+      await Linking.openURL(book.pdfUrl ?? book.url);
     } catch {
       Alert.alert('Halaman BPS belum terbuka', 'Periksa koneksi internet dan coba lagi.');
     }

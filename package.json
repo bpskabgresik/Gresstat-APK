@@ -37,8 +37,15 @@
     "sinkron:brs": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/sinkron-brs-bps.mjs",
     "db:login": "npx supabase login",
     "db:link": "npx supabase link --project-ref uogtbzhlllizxuvkmqux",
-    "db:push": "npx supabase db push",
-    "db:reset": "npx supabase db reset --linked"
+    "db:push": "npx supabase db push --remote",
+    "db:reset": "npx supabase db reset --remote",
+    "sinkron:indikator:uji": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/sinkron-indikator-bps.mjs --dry-run",
+    "sinkron:indikator": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/sinkron-indikator-bps.mjs",
+    "sinkron:konten:uji": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/sinkron-konten-bps.mjs --dry-run",
+    "sinkron:konten": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/sinkron-konten-bps.mjs",
+    "sinkron:tabel:uji": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/sinkron-tabel-bps.mjs --dry-run",
+    "sinkron:tabel": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/sinkron-tabel-bps.mjs",
+    "sinkron:semua": "npm run sinkron:indikator && npm run sinkron:brs && npm run sinkron:konten && npm run sinkron:tabel"
   },
   "private": true,
   "devDependencies": {

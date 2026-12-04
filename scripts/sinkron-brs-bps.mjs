@@ -4,30 +4,13 @@
 // Butuh BPS_WEBAPI_KEY, dan untuk menyimpan: SUPABASE_URL + SUPABASE_SECRET_KEY.
 import { pathToFileURL } from 'node:url';
 import { BPS_API, buildBpsUrl } from '../src/config/api.config.js';
+import { htmlKeTeks } from './lib/bps.mjs';
+
+export { htmlKeTeks };
 
 const MAX_PAGES = 50;
 const pdfPattern = /^https:\/\/webapi\.bps\.go\.id\/download\.php\?f=[A-Za-z0-9_-]+$/;
 const coverPattern = /^https:\/\/webapi\.bps\.go\.id\/cover\.php\?f=[A-Za-z0-9_-]+$/;
-const entities = { nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
-
-// Abstrak WebAPI berupa HTML (<ul><li>…). Ubah ke teks biasa; poin daftar jadi baris "• ".
-export function htmlKeTeks(html) {
-  if (typeof html !== 'string') return '';
-  return html
-    .replace(/<li[^>]*>/gi, '\n• ')
-    .replace(/<br\s*\/?>|<\/(p|div|li|ul|ol|h\d)>/gi, '\n')
-    .replace(/<[^>]+>/g, '')
-    .replace(/&(#\d+|#x[\da-f]+|[a-z]+);/gi, (match, code) => {
-      if (code[0] !== '#') return entities[code.toLowerCase()] ?? match;
-      const value = code[1].toLowerCase() === 'x' ? parseInt(code.slice(2), 16) : Number(code.slice(1));
-      return Number.isFinite(value) ? String.fromCodePoint(value) : match;
-    })
-    .replace(/[ \t ]+/g, ' ')
-    .replace(/ *\n */g, '\n')
-    .replace(/\n{2,}/g, '\n')
-    .trim();
-}
-
 export function bacaRilis(row) {
   const brsId = Number(row?.brs_id);
   const size = /^\s*(\d+(?:\.\d+)?)\s*MB\s*$/i.exec(String(row?.size ?? ''));

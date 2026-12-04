@@ -92,7 +92,9 @@ function BookCard({ item, onDetails, featured = false }) {
     <View style={styles.card}>
       <View style={styles.bookRow}>
         <View style={[styles.coverFrame, featured && styles.featuredCover]}>
-          <Icon name="publication" tintColor={colors.primaryBlue} />
+          {item.image
+            ? <Image source={item.image} style={styles.coverImage} contentFit="cover" accessibilityLabel={'Sampul ' + item.title} />
+            : <Icon name="publication" tintColor={colors.primaryBlue} />}
           {featured && <Text style={styles.popular}>Terbaru</Text>}
         </View>
         <View style={styles.bookText}>
@@ -118,7 +120,7 @@ function BookCard({ item, onDetails, featured = false }) {
           icon={featured ? 'featuredDownload' : 'download'}
           primary
           fullWidth={featured}
-          onPress={() => openBps(item.url)}
+          onPress={() => openBps(item.pdfUrl ?? item.url)}
         />
       </View>
     </View>
@@ -148,9 +150,25 @@ function InfographicCard({ item, onDetails, compact = false }) {
   );
 }
 
-export default function PublikasiScreen({ navigation }) {
+const HALAMAN = 20;
+
+export default function PublikasiScreen({ navigation, route }) {
   const isFocused = useIsFocused();
-  const [section, setSection] = useState('publication');
+  const [section, setSection] = useState(route.params?.section ?? 'publication');
+  const [batas, setBatas] = useState(HALAMAN);
+  const sectionParam = route.params?.section;
+  const [paramSebelumnya, setParamSebelumnya] = useState(sectionParam);
+
+  function pilihSection(id) {
+    setSection(id);
+    setBatas(HALAMAN);
+  }
+
+  // Pintasan (mis. Infografis di Beranda) membuka bagian tertentu, juga saat layar sudah terbuka.
+  if (sectionParam !== paramSebelumnya) {
+    setParamSebelumnya(sectionParam);
+    if (sectionParam) pilihSection(sectionParam);
+  }
   const [query, setQuery] = useState('');
   const [subject, setSubject] = useState('');
   const [showSubjects, setShowSubjects] = useState(true);
@@ -186,7 +204,7 @@ export default function PublikasiScreen({ navigation }) {
   function openGallery() {
     setQuery('');
     setSubject('');
-    setSection('infographic');
+    pilihSection('infographic');
   }
 
   return (
@@ -213,7 +231,7 @@ export default function PublikasiScreen({ navigation }) {
               accessibilityRole="tab"
               accessibilityState={{ selected: section === id }}
               style={[styles.segment, section === id && styles.primary]}
-              onPress={() => setSection(id)}
+              onPress={() => pilihSection(id)}
             >
               <Icon name={id} tintColor={section === id ? colors.white : colors.textDark} />
               <Text style={[styles.buttonText, section === id && styles.textWhite]}>{label}</Text>
@@ -298,7 +316,8 @@ export default function PublikasiScreen({ navigation }) {
                   <Text style={styles.listHeading}>TERBITAN LAINNYA</Text>
                   <Text style={styles.caption}>{otherBooks.length} dokumen</Text>
                 </View>
-                {otherBooks.map((item) => <BookCard key={item.id} item={item} onDetails={openBookDetails} />)}
+                {otherBooks.slice(0, batas).map((item) => <BookCard key={item.id} item={item} onDetails={openBookDetails} />)}
+                {otherBooks.length > batas && <Button label={'Tampilkan ' + Math.min(HALAMAN, otherBooks.length - batas) + ' publikasi lagi'} onPress={() => setBatas((n) => n + HALAMAN)} />}
               </>
             )}
           </>
@@ -323,7 +342,7 @@ export default function PublikasiScreen({ navigation }) {
           <>
             <Text style={styles.title}>Berita Resmi Statistik</Text>
             <Button label="Muat ulang BRS" onPress={reloadBrs} />
-            {visibleReleases.map((item) => (
+            {visibleReleases.slice(0, batas).map((item) => (
               <View key={item.id} style={styles.card}>
                 <Text style={styles.blueBold}>{item.subject}</Text>
                 <Text style={styles.bookTitle}>{item.title}</Text>
@@ -347,6 +366,7 @@ export default function PublikasiScreen({ navigation }) {
                 </View>
               </View>
             ))}
+            {visibleReleases.length > batas && <Button label={'Tampilkan ' + Math.min(HALAMAN, visibleReleases.length - batas) + ' BRS lagi'} onPress={() => setBatas((n) => n + HALAMAN)} />}
           </>
         )}
 
@@ -362,7 +382,7 @@ export default function PublikasiScreen({ navigation }) {
               </Pressable>
             </View>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.gallery}>
-              {infographics.map((item) => <InfographicCard key={item.id} item={item} onDetails={openInfographic} compact />)}
+              {infographics.slice(0, 10).map((item) => <InfographicCard key={item.id} item={item} onDetails={openInfographic} compact />)}
             </ScrollView>
           </>
         )}
@@ -388,7 +408,8 @@ export default function PublikasiScreen({ navigation }) {
               <Text style={styles.title}>Galeri Infografis BPS</Text>
               <Button label="Muat ulang infografis" onPress={reloadInfo} />
             </View>
-            {visibleInfographics.map((item) => <InfographicCard key={item.id} item={item} onDetails={openInfographic} />)}
+            {visibleInfographics.slice(0, batas).map((item) => <InfographicCard key={item.id} item={item} onDetails={openInfographic} />)}
+            {visibleInfographics.length > batas && <Button label={'Tampilkan ' + Math.min(HALAMAN, visibleInfographics.length - batas) + ' infografis lagi'} onPress={() => setBatas((n) => n + HALAMAN)} />}
           </>
         )}
 
@@ -430,6 +451,7 @@ const styles = StyleSheet.create({
   bookRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   coverFrame: { alignItems: 'center', justifyContent: 'center', width: 64, height: 82, borderRadius: 6, overflow: 'hidden', backgroundColor: colors.background },
   featuredCover: { width: 94, height: 126 },
+  coverImage: { width: '100%', height: '100%' },
   popular: { position: 'absolute', left: 5, top: 5, backgroundColor: colors.accent, color: colors.white, fontFamily: fonts.bold, fontSize: 11, paddingHorizontal: 5, paddingVertical: 2, borderRadius: 4 },
   bookText: { flex: 1, gap: 4 },
   bookTitle: { fontFamily: fonts.bold, fontSize: 16, color: colors.black },

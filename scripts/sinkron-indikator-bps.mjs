@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { BPS_API, buildBpsUrl } from '../src/config/api.config.js';
-import { htmlKeTeks } from './sinkron-brs-bps.mjs';
+import { ambilBps, ambilSemuaHalaman, htmlKeTeks } from './lib/bps.mjs';
 
 const codes = ['ekonomi', 'penduduk', 'ipm', 'inflasi'];
 const months = 'januari februari maret april mei juni juli agustus september oktober november desember'.split(' ');
@@ -36,19 +36,37 @@ export function bacaDeret(payload, config) {
       if (!month) continue;
       const raw = datacontent[geography.id + variable.id + measure.id + year.val + period.val];
       if (typeof raw !== 'number' && (typeof raw !== 'string' || !/^-?\d+(?:\.\d+)?$/.test(raw))) continue;
-      const nilai = Number(raw);
+      // skala: mis. proyeksi penduduk dalam ribu jiwa → jiwa (skala 1000).
+      const skala = Number(config.skala ?? 1);
+      const nilai = kode === 'penduduk' ? Math.round(Number(raw) * skala) : Number(raw) * skala;
+      const periode = year.label + '-' + String(month).padStart(2, '0') + '-01';
+      // Tabel BPS pernah berisi angka di luar seri (mis. PDRB 2023 = 100 di var 38): lewati, jangan simpan.
+      if (kode === 'ekonomi' && Math.abs(nilai) > 30) {
+        console.warn('Peringatan: ekonomi ' + periode + ' = ' + nilai + ' tidak wajar untuk laju pertumbuhan, dilewati.');
+        continue;
+      }
       if (!Number.isFinite(nilai) || (kode === 'penduduk' && (!Number.isSafeInteger(nilai) || nilai <= 0)) ||
           (kode === 'ipm' && (nilai < 0 || nilai > 100))) {
         throw new Error('Nilai WebAPI tidak sesuai untuk ' + kode);
       }
-      const periode = year.label + '-' + String(month).padStart(2, '0') + '-01';
       const today = new Date().toISOString().slice(0, 10);
       if (periode > today) continue;
       entries.set(periode, { kode, periode, nilai, url_sumber: sourceUrl });
     }
   }
-  if (!entries.size) throw new Error('Tidak ada nilai WebAPI yang sesuai untuk ' + kode);
   return [...entries.values()];
+}
+
+// periodIds di konfigurasi bersifat opsional. Tanpa itu, pakai tahun terbaru dari WebAPI (≤ tahun berjalan).
+async function idTahun(item, key) {
+  if (Array.isArray(item.periodIds) && item.periodIds.length) return item.periodIds;
+  const rows = await ambilSemuaHalaman('th', key, { var: item.variable.id });
+  const sekarang = new Date().getFullYear();
+  return rows.map((row) => ({ id: String(row.th_id), tahun: Number(row.th) }))
+    .filter((row) => /^\d+$/.test(row.id) && row.tahun <= sekarang)
+    .sort((a, b) => b.tahun - a.tahun)
+    .slice(0, Number(item.jumlahTahun ?? 6))
+    .map((row) => row.id);
 }
 
 // Angka inflasi y-on-y resmi dari ringkasan BRS IHK, mis. "Pada November 2026 terjadi inflasi year on year
@@ -113,21 +131,19 @@ export async function sync() {
 
   const results = await Promise.allSettled(config.map(async (item) => {
     if (!/^\d+$/.test(item.variable?.id)) throw new Error('ID variabel belum diverifikasi untuk ' + item.kode);
-    const ids = item.periodIds;
-    if (!Array.isArray(ids) || !ids.length || !ids.every((id) => typeof id === 'string' && /^\d+$/.test(id))) {
-      throw new Error('Isi periodIds dari daftar tahun BPS untuk ' + item.kode);
+    const ids = await idTahun(item, key);
+    if (!ids.length || !ids.every((id) => typeof id === 'string' && /^\d+$/.test(id))) {
+      throw new Error('Tahun tidak tersedia di WebAPI untuk ' + item.kode);
     }
-    try {
-      // Jangan mencetak `url`: berisi kunci WebAPI BPS.
-      const url = buildBpsUrl(['list', 'model', 'data'], { var: item.variable.id, th: ids }, key);
-      const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(BPS_API.TIMEOUT_MS) });
-      if (!response.ok) throw new Error('Respons BPS gagal');
-      const payload = await response.json();
-      if (payload.status !== 'OK') throw new Error('Data BPS tidak tersedia');
-      return bacaDeret(payload, item);
-    } catch {
-      throw new Error('WebAPI tidak dapat dibaca atau metadata tidak cocok untuk ' + item.kode);
+    const entries = new Map();
+    // WebAPI menerima paling banyak 3 tahun per permintaan.
+    for (let i = 0; i < ids.length; i += 3) {
+      const payload = await ambilBps(['list', 'model', 'data'], { var: item.variable.id, th: ids.slice(i, i + 3) }, key);
+      if (payload['data-availability'] !== 'available') continue;
+      for (const row of bacaDeret(payload, item)) entries.set(row.periode, row);
     }
+    if (!entries.size) throw new Error('Tidak ada nilai WebAPI yang sesuai untuk ' + item.kode);
+    return [...entries.values()];
   }));
 
   let resmi = new Map();

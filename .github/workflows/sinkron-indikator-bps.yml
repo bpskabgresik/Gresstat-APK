@@ -1,10 +1,14 @@
 name: Sinkron Indikator GresStat
 
+# Menarik data WebAPI BPS (domain 3525) ke Supabase: indikator strategis, BRS, berita,
+# publikasi, infografis, dan tabel statistik. Jadwal harian aktif bila Actions variable
+# BPS_SYNC_ENABLED (atau BRS_SYNC_ENABLED lama) bernilai true.
+
 on:
   workflow_dispatch:
     inputs:
       simpan:
-        description: Simpan hasil ke Supabase
+        description: Simpan hasil ke Supabase (tanpa ini hanya uji baca)
         type: boolean
         default: false
   schedule:
@@ -15,50 +19,29 @@ permissions:
 
 jobs:
   sync:
-    if: ${{ github.event_name == 'workflow_dispatch' || vars.BPS_SYNC_ENABLED == 'true' }}
+    if: ${{ github.event_name == 'workflow_dispatch' || vars.BPS_SYNC_ENABLED == 'true' || vars.BRS_SYNC_ENABLED == 'true' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      NODE_OPTIONS: --disable-warning=MODULE_TYPELESS_PACKAGE_JSON
+      BPS_WEBAPI_KEY: ${{ secrets.BPS_WEBAPI_KEY }}
+      SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      # Jalankan manual tanpa "simpan" = uji baca saja.
+      UJI: ${{ github.event_name == 'workflow_dispatch' && inputs.simpan != true && '--dry-run' || '' }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
-      - name: Sinkronkan indikator
-        run: |
-          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
-            if [ "$SIMPAN" = true ]; then
-              node scripts/sinkron-indikator-bps.mjs --uji-inflasi
-            else
-              node scripts/sinkron-indikator-bps.mjs --uji-inflasi --dry-run
-            fi
-          else
-            node scripts/sinkron-indikator-bps.mjs
-          fi
-        env:
-          NODE_OPTIONS: --disable-warning=MODULE_TYPELESS_PACKAGE_JSON
-          SIMPAN: ${{ inputs.simpan }}
-          BPS_WEBAPI_KEY: ${{ secrets.BPS_WEBAPI_KEY }}
-          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
-
-  brs:
-    # Jadwal harian aktif bila Actions variable BRS_SYNC_ENABLED = true.
-    if: ${{ github.event_name == 'workflow_dispatch' || vars.BRS_SYNC_ENABLED == 'true' }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: '22'
-      - name: Sinkronkan BRS
-        run: |
-          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && [ "$SIMPAN" != true ]; then
-            node scripts/sinkron-brs-bps.mjs --dry-run
-          else
-            node scripts/sinkron-brs-bps.mjs
-          fi
-        env:
-          NODE_OPTIONS: --disable-warning=MODULE_TYPELESS_PACKAGE_JSON
-          SIMPAN: ${{ inputs.simpan }}
-          BPS_WEBAPI_KEY: ${{ secrets.BPS_WEBAPI_KEY }}
-          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      - name: Indikator strategis
+        run: node scripts/sinkron-indikator-bps.mjs $UJI
+      - name: Berita Resmi Statistik
+        if: ${{ !cancelled() }}
+        run: node scripts/sinkron-brs-bps.mjs $UJI
+      - name: Berita, publikasi, infografis
+        if: ${{ !cancelled() }}
+        run: node scripts/sinkron-konten-bps.mjs $UJI
+      - name: Tabel statistik
+        if: ${{ !cancelled() }}
+        run: node scripts/sinkron-tabel-bps.mjs $UJI

@@ -1,66 +1,67 @@
 [
   {
     "kode": "ekonomi",
-    "sourceUrl": "https://gresikkab.bps.go.id/id/statistics-table",
+    "sourceUrl": "https://gresikkab.bps.go.id/id/statistics-table/2/MzgjMg%3D%3D/laju-pertumbuhan-pdrb-kabupaten-gresik-atas-dasar-harga-konstan-menurut-lapangan-usaha.html",
     "variable": {
-      "id": "",
-      "label": ""
+      "id": "38",
+      "label": "Laju Pertumbuhan PDRB Kabupaten Gresik Atas Dasar Harga Konstan 2010 Menurut Lapangan Usaha"
     },
     "geography": {
-      "id": "",
-      "label": ""
+      "id": "18",
+      "label": "PRODUK DOMESTIK REGIONAL BRUTO"
     },
     "measure": {
-      "id": "",
-      "label": ""
+      "id": "0",
+      "label": "Tidak ada"
     },
     "allYear": {
-      "id": "",
-      "label": ""
+      "id": "0",
+      "label": "Tahun"
     },
-    "periodIds": []
+    "jumlahTahun": 6
   },
   {
     "kode": "penduduk",
-    "sourceUrl": "https://gresikkab.bps.go.id/id/statistics-table?subject=519",
+    "sourceUrl": "https://gresikkab.bps.go.id/id/statistics-table/2/MjgjMg%3D%3D/proyeksi-penduduk-2020-2035.html",
     "variable": {
-      "id": "",
-      "label": ""
+      "id": "28",
+      "label": "Proyeksi Penduduk 2020-2035 (Perempuan+Laki-Laki)"
     },
     "geography": {
-      "id": "",
-      "label": ""
+      "id": "17",
+      "label": "Jumlah"
     },
     "measure": {
-      "id": "",
-      "label": ""
+      "id": "0",
+      "label": "Tidak ada"
     },
     "allYear": {
-      "id": "",
-      "label": ""
+      "id": "0",
+      "label": "Tahun"
     },
-    "periodIds": []
+    "skala": 1000,
+    "jumlahTahun": 3
   },
   {
     "kode": "ipm",
     "sourceUrl": "https://gresikkab.bps.go.id/id/statistics-table/2/ODMjMg%3D%3D/indeks-pembangunan-manusia.html",
     "variable": {
-      "id": "",
-      "label": ""
+      "id": "83",
+      "label": "Indeks Pembangunan Manusia"
     },
     "geography": {
-      "id": "",
-      "label": ""
+      "id": "1",
+      "label": "Kabupaten Gresik"
     },
     "measure": {
-      "id": "",
-      "label": ""
+      "id": "0",
+      "label": "Tidak ada"
     },
     "allYear": {
-      "id": "",
-      "label": ""
+      "id": "0",
+      "label": "Tahun"
     },
-    "periodIds": []
+    "jumlahTahun": 6
   },
   {
     "kode": "inflasi",
@@ -77,8 +78,6 @@
       "id": "661",
       "label": "Inflasi"
     },
-    "periodIds": [
-      "126"
-    ]
+    "jumlahTahun": 3
   }
 ]

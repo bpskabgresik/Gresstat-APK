@@ -16,7 +16,12 @@ export default function LayananRow() {
       setPanel(item.panel);
       return;
     }
-    Linking.openURL(item.homeUrl ?? item.url).catch(() => {
+    // Layanan yang ada di dalam aplikasi dibuka langsung, bukan ke situs web.
+    if (item.route) {
+      navigation.navigate(item.route, item.params);
+      return;
+    }
+    Linking.openURL(item.url).catch(() => {
       Alert.alert('Laman belum bisa dibuka', 'Periksa koneksi internet dan coba lagi.');
     });
   }
@@ -38,7 +43,7 @@ export default function LayananRow() {
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tiles}>
         {layananBeranda.map((item) => (
-          <ServiceTile key={item.id} item={item} compact external={!item.panel} onPress={() => openWebsite(item)} />
+          <ServiceTile key={item.id} item={item} compact external={!item.panel && !item.route} onPress={() => openWebsite(item)} />
         ))}
       </ScrollView>
       {panel && <PanelLayanan panel={panel} onClose={() => setPanel(null)} />}

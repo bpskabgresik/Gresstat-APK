@@ -99,6 +99,13 @@ export default function DetailBeritaScreen({ navigation, route }) {
           </View>
 
           {item.image && <NewsPhoto item={item} />}
+          {item.imageUrl && (
+            <View style={styles.photoCard}>
+              <View style={styles.photoFrame}>
+                <Image source={{ uri: item.imageUrl }} style={styles.photo} contentFit="cover" accessibilityLabel={'Foto berita: ' + item.title} />
+              </View>
+            </View>
+          )}
 
           <View style={styles.highlight}>
             <View style={styles.line}>
@@ -129,6 +136,10 @@ export default function DetailBeritaScreen({ navigation, route }) {
               {item.paragraphs.slice(1).map((paragraph) => <Text key={paragraph} style={styles.article}>{paragraph}</Text>)}
             </>
           )}
+
+          {!sample && item.paragraphs?.slice(1).map((paragraph, index) => (
+            <Text key={index} style={styles.article}>{paragraph}</Text>
+          ))}
 
           <Pressable accessibilityRole="button" onPress={() => openSource(item.url ?? newsArchive)} style={styles.archive}>
             <Text style={styles.archiveText}>{sample ? 'Buka Arsip Berita BPS' : 'Baca selengkapnya di BPS'}</Text>
