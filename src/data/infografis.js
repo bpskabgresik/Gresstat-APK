@@ -10,7 +10,7 @@ export const infographics = [
     tag: 'Ekonomi',
     date: '15 Nov 2024',
     views: '1,4 rb dilihat',
-    image: require('../../assets/publikasi/pdrb-visual.png'),
+    image: require('../../assets/publikasi/pdrb-visual.jpg'),
   },
   {
     id: 'penduduk-visual',
@@ -20,7 +20,7 @@ export const infographics = [
     tag: 'Kependudukan',
     date: '02 Okt 2024',
     views: '980 dilihat',
-    image: require('../../assets/publikasi/penduduk-visual.png'),
+    image: require('../../assets/publikasi/penduduk-visual.jpg'),
   },
   {
     id: 'inflasi-visual',
@@ -30,7 +30,7 @@ export const infographics = [
     tag: 'Harga & Inflasi',
     date: '01 Sep 2024',
     views: '2,1 rb dilihat',
-    image: require('../../assets/publikasi/inflasi-visual.png'),
+    image: require('../../assets/publikasi/inflasi-visual.jpg'),
   },
 ];
 

@@ -10,7 +10,7 @@ export const newsItems = [
     date: '15 Agustus 2026',
     title: 'BPS Gresik Gelar Diseminasi Hasil SE2026 Bersama Pelaku Usaha Daerah',
     summary: 'Contoh forum untuk membahas pemanfaatan hasil sensus ekonomi dalam pemetaan rantai pasok dan permodalan pelaku usaha.',
-    image: require('../../assets/berita/diseminasi.png'),
+    image: require('../../assets/berita/diseminasi.jpg'),
     preferredAspect: 388 / 201.38,
     imageCaption: 'Foto pertemuan yang digunakan sebagai ilustrasi skenario diseminasi sensus di Figma.',
     highlights: [
@@ -30,7 +30,7 @@ export const newsItems = [
     date: '10 Agustus 2026',
     title: 'Pembinaan Statistik Sektoral Bersama OPD Kabupaten Gresik',
     summary: 'Contoh kegiatan pembinaan produsen data daerah untuk mendukung penyelenggaraan Satu Data Indonesia.',
-    image: require('../../assets/berita/pembinaan.png'),
+    image: require('../../assets/berita/pembinaan.jpg'),
     preferredAspect: 388 / 201.38,
     imageCaption: 'Foto pertemuan yang digunakan sebagai ilustrasi pembinaan statistik sektoral di Figma.',
     highlights: [

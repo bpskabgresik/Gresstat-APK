@@ -10,6 +10,7 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "id.gresstat.app",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -25,6 +26,12 @@
       "expo-image",
       "expo-asset",
       "expo-sharing"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "ae8c55df-2644-4ef6-bced-0eb642b044df"
+      }
+    },
+    "owner": "zkddns-team"
   }
 }
