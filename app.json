@@ -10,7 +10,8 @@
       "supportsTablet": true
     },
     "android": {
-      "package": "id.gresstat.app",
+      "package": "com.isonasik.bpsgresik",
+      "versionCode": 10,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",

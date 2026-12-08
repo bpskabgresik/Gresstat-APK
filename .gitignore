@@ -10,3 +10,8 @@ dist/
 
 # Berkas lokal Supabase CLI
 supabase/.temp/
+
+# Folder native dibuat ulang dari app.json (npx expo prebuild); EAS juga membuatnya sendiri
+/android
+/ios
+.aider*
