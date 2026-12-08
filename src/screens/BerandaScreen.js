@@ -32,7 +32,7 @@ export default function BerandaScreen({ navigation }) {
           <BannerBerita items={banner} />
           <LayananRow />
           <BannerKbli />
-          <CekUsaha items={kbli} />
+          {/*<CekUsaha items={kbli} />*/}
           <View style={styles.indikator}>
             <View style={styles.sectionHeader}>
               <View style={styles.sectionHeading}>

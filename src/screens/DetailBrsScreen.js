@@ -117,18 +117,26 @@ export default function DetailBrsScreen({ navigation, route }) {
               <Text style={styles.caption}>{release.date}</Text>
             </View>
           </View>
+          <Text style={styles.blueBold}>{release.subject}</Text>
           <Text style={styles.title}>{release.title}</Text>
 
-          <View style={styles.heroCard}>
-            <Image source={require('../../assets/publikasi/brs/industri.png')}
-              contentFit="cover" style={styles.hero}
-              accessibilityLabel="Ilustrasi kawasan industri dan pelabuhan" />
-            <View style={[styles.between, styles.photoCaption]}>
-              <Text style={[styles.caption, styles.fill]}>Ilustrasi kawasan industri dan pelabuhan</Text>
-              <Text style={styles.blueBold}>Aset Figma</Text>
+          {release.coverUrl ? (
+            <View style={styles.heroCard}>
+              <Image source={{ uri: release.coverUrl }} contentFit="contain" style={styles.cover}
+                accessibilityLabel={'Sampul BRS ' + release.title} />
             </View>
-          </View>
+          ) : release.metricsKey ? (
+            <View style={styles.heroCard}>
+              <Image source={require('../../assets/publikasi/brs/industri.png')}
+                contentFit="cover" style={styles.hero}
+                accessibilityLabel="Ilustrasi kawasan industri dan pelabuhan" />
+              <View style={[styles.between, styles.photoCaption]}>
+                <Text style={[styles.caption, styles.fill]}>Ilustrasi kawasan industri dan pelabuhan</Text>
+              </View>
+            </View>
+          ) : null}
 
+          {release.metricsKey && <>
           <View style={styles.between}>
             <Text style={styles.section}>Indikator Utama</Text>
             <Text style={styles.blueBold}>Tahun {release.dataYear}</Text>
@@ -159,11 +167,14 @@ export default function DetailBrsScreen({ navigation, route }) {
               <Text style={styles.caption}>Industri pengolahan</Text>
             </View>
           </View>
+          </>}
 
-          <View style={styles.card}>
-            <Text style={styles.section}>Ringkasan Eksekutif</Text>
-            <Text style={styles.body}>{release.summary}</Text>
-          </View>
+          {release.summary ? (
+            <View style={styles.card}>
+              <Text style={styles.section}>Ringkasan Eksekutif</Text>
+              <Text style={styles.body}>{release.summary}</Text>
+            </View>
+          ) : null}
 
           {comparison.rows.length > 0 && (
             <Comparison
@@ -174,7 +185,8 @@ export default function DetailBrsScreen({ navigation, route }) {
           )}
 
           <View style={styles.actions}>
-            <Action icon="document" title="Buka rilis di BPS"
+            <Action icon="document"
+              title={release.source === 'api' ? 'Unduh PDF rilis' + (release.size ? ' (' + release.size + ')' : '') : 'Buka rilis di BPS'}
               onPress={() => openBps(release.url)} wide />
             <View style={styles.pair}>
               <View style={styles.fill}>
@@ -216,6 +228,7 @@ const styles = StyleSheet.create({
   section: { fontFamily: fonts.bold, fontSize: 20, color: colors.black },
   heroCard: { backgroundColor: colors.white, borderRadius: 12, overflow: 'hidden' },
   hero: { width: '100%', aspectRatio: 2.22 },
+  cover: { width: '100%', height: 260, backgroundColor: colors.white },
   photoCaption: { paddingHorizontal: 8, paddingVertical: 8 },
   card: { backgroundColor: colors.white, borderRadius: 12, padding: 14, gap: 8 },
   metricMain: { flexDirection: 'row', alignItems: 'center', gap: 12 },

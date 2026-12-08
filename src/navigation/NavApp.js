@@ -10,7 +10,6 @@ import DetailBeritaScreen from '../screens/DetailBeritaScreen';
 import DetailPublikasiScreen from '../screens/DetailPublikasiScreen';
 import DetailInfografisScreen from '../screens/DetailInfografisScreen';
 import DetailBrsScreen from '../screens/DetailBrsScreen';
-import DetailDataStrategisScreen from '../screens/DetailDataStrategisScreen';
 
 import DetailLayananScreen from '../screens/DetailLayananScreen';
 import TabelStatistikScreen from '../screens/TabelStatistikScreen';
@@ -28,7 +27,6 @@ function BerandaStack() {
     <BerandaNavigator.Navigator screenOptions={{ headerShown: false }}>
       <BerandaNavigator.Screen name="BerandaUtama" component={BerandaScreen} />
       <BerandaNavigator.Screen name="DetailLayanan" component={DetailLayananScreen} />
-      <BerandaNavigator.Screen name="TabelStatistik" component={TabelStatistikScreen} />
     </BerandaNavigator.Navigator>
   );
 }
@@ -67,7 +65,7 @@ export default function NavApp() {
         <RootNavigator.Screen name="DetailInfografis" component={DetailInfografisScreen} />
         <RootNavigator.Screen name="DetailBrs" component={DetailBrsScreen} />
         <RootNavigator.Screen name="DetailBerita" component={DetailBeritaScreen} />
-        <RootNavigator.Screen name="DetailDataStrategis" component={DetailDataStrategisScreen} />
+        <RootNavigator.Screen name="TabelStatistik" component={TabelStatistikScreen} />
         <RootNavigator.Screen name="KonsultasiPst" component={KonsultasiPstScreen} />
       </RootNavigator.Navigator>
     </NavigationContainer>

@@ -2,5 +2,16 @@ node_modules
 .expo/
 .claude/
 dist/
-node_modules
-.env.local
+
+# Variabel lingkungan: hanya .env.example yang boleh ter-commit
+.env
+.env.*
+!.env.example
+
+# Berkas lokal Supabase CLI
+supabase/.temp/
+
+# Folder native dibuat ulang dari app.json (npx expo prebuild); EAS juga membuatnya sendiri
+/android
+/ios
+.aider*

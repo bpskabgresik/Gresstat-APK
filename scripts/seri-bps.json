@@ -1,74 +1,83 @@
 [
- {
-  "kode": "inflasi",
-  "sourceUrl": "https://gresikkab.bps.go.id/id/statistics-table/2/NDE0IzI%3D/tingkat-inflasi-year-on-year--y-on-y--menurut-kelompok-pengeluaran.html",
-  "variable": {
-    "id": "414",
-    "label": "Tingkat Inflasi Year on Year (y-on-y) menurut Kelompok Pengeluaran"
-  },
-  "geography": {
-    "id": "0",
-    "label": "Umum"
-  },
-  "measure": {
-    "id": "661",
-    "label": "Inflasi"
-  }
-},
   {
-    "kode": "penduduk",
-    "sourceUrl": "https://gresikkab.bps.go.id/id/statistics-table?subject=519",
+    "kode": "ekonomi",
+    "sourceUrl": "https://gresikkab.bps.go.id/id/statistics-table/2/MzgjMg%3D%3D/laju-pertumbuhan-pdrb-kabupaten-gresik-atas-dasar-harga-konstan-menurut-lapangan-usaha.html",
     "variable": {
-      "id": "",
-      "label": ""
+      "id": "38",
+      "label": "Laju Pertumbuhan PDRB Kabupaten Gresik Atas Dasar Harga Konstan 2010 Menurut Lapangan Usaha"
     },
     "geography": {
-      "id": "",
-      "label": ""
+      "id": "18",
+      "label": "PRODUK DOMESTIK REGIONAL BRUTO"
     },
     "measure": {
-      "id": "",
-      "label": ""
+      "id": "0",
+      "label": "Tidak ada"
     },
     "allYear": {
-      "id": "",
-      "label": ""
-    }
+      "id": "0",
+      "label": "Tahun"
+    },
+    "jumlahTahun": 6
+  },
+  {
+    "kode": "penduduk",
+    "sourceUrl": "https://gresikkab.bps.go.id/id/statistics-table/2/MjgjMg%3D%3D/proyeksi-penduduk-2020-2035.html",
+    "variable": {
+      "id": "28",
+      "label": "Proyeksi Penduduk 2020-2035 (Perempuan+Laki-Laki)"
+    },
+    "geography": {
+      "id": "17",
+      "label": "Jumlah"
+    },
+    "measure": {
+      "id": "0",
+      "label": "Tidak ada"
+    },
+    "allYear": {
+      "id": "0",
+      "label": "Tahun"
+    },
+    "skala": 1000,
+    "jumlahTahun": 3
   },
   {
     "kode": "ipm",
     "sourceUrl": "https://gresikkab.bps.go.id/id/statistics-table/2/ODMjMg%3D%3D/indeks-pembangunan-manusia.html",
     "variable": {
-      "id": "",
-      "label": ""
+      "id": "83",
+      "label": "Indeks Pembangunan Manusia"
     },
     "geography": {
-      "id": "",
-      "label": ""
+      "id": "1",
+      "label": "Kabupaten Gresik"
     },
     "measure": {
-      "id": "",
-      "label": ""
+      "id": "0",
+      "label": "Tidak ada"
     },
     "allYear": {
-      "id": "",
-      "label": ""
-    }
+      "id": "0",
+      "label": "Tahun"
+    },
+    "jumlahTahun": 6
   },
   {
     "kode": "inflasi",
     "sourceUrl": "https://gresikkab.bps.go.id/id/statistics-table/2/NDE0IzI%3D/tingkat-inflasi-year-on-year--y-on-y--menurut-kelompok-pengeluaran.html",
     "variable": {
-      "id": "",
-      "label": ""
+      "id": "414",
+      "label": "Tingkat Inflasi Year on Year (y-on-y) menurut Kelompok Pengeluaran"
     },
     "geography": {
-      "id": "",
-      "label": ""
+      "id": "0",
+      "label": "Umum"
     },
     "measure": {
-      "id": "",
-      "label": ""
-    }
+      "id": "661",
+      "label": "Inflasi"
+    },
+    "jumlahTahun": 3
   }
 ]

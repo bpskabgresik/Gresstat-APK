@@ -18,3 +18,34 @@ Data awal menampilkan ekonomi 2025 (4,91%), penduduk 2024 (1.327.497 jiwa), IPM 
 5. Untuk mengaitkan infografik resmi ke periode baru, tambahkan entri di `infografis_bps` dan isi `infografis_id` pada baris indikator periode yang sama. Selama belum ditautkan, aplikasi membuka visual GresStat untuk periode tersebut. Jika nilainya direvisi, sinkronisasi memakai sumber seri dan melepaskan tautan visual lama agar angka sebelum revisi tidak ikut ditampilkan.
 
 Jadwal belum diaktifkan di repositori. Pemetaan seri, migrasi Supabase, dan hasil Android perlu diverifikasi pada proyek GresStat.
+
+## Menyalakan sinkronisasi BRS dari WebAPI BPS
+
+Tab **Publikasi → BRS** membaca tabel `public.rilis_brs`, yang diisi dari WebAPI BPS (`pressrelease`, domain `3525`) oleh `scripts/sinkron-brs-bps.mjs`. Angka PDRB BRS ekonomi tetap diambil dari `public.brs_bps` dan digabung berdasarkan tanggal rilis yang sama. Sebelum tabel baru ada, aplikasi tetap menampilkan isi `brs_bps`.
+
+1. Jalankan isi `supabase/migrations/20261202100000_rilis_brs.sql` dari SQL Editor Supabase.
+2. Uji baca dengan `npm run sinkron:brs:uji`. Perintah ini membaca `BPS_WEBAPI_KEY` dari `.env.local` dan tidak menyimpan apa pun.
+3. Isi tabel dengan `npm run sinkron:brs`. Perintah ini memerlukan `SUPABASE_URL` dan `SUPABASE_SECRET_KEY` di `.env.local`.
+4. Agar BRS baru masuk otomatis setiap hari, set **Actions variable** `BRS_SYNC_ENABLED` ke `true`. Job `brs` di workflow **Sinkron Indikator GresStat** memakai secret yang sama dengan sinkron indikator. Jalankan manual dengan opsi **Simpan hasil ke Supabase** untuk menyimpan; tanpa opsi itu job hanya uji baca.
+
+Tombol unduh di detail BRS membuka PDF resmi dari WebAPI BPS. ID BRS di WebAPI berbeda dengan ID di URL halaman web BPS, jadi URL halaman tidak dibentuk dari ID.
+
+## Konten dan tabel statistik dari WebAPI BPS
+
+Semua tab kini membaca data WebAPI BPS (domain `3525`) yang disalin ke Supabase oleh skrip sinkron. Kunci WebAPI hanya dipakai skrip, tidak ikut ke APK.
+
+| Bagian aplikasi | Tabel Supabase | Skrip |
+| --- | --- | --- |
+| Beranda & Data Strategis (ekonomi, penduduk, IPM, inflasi) | `indikator_strategis_bps` | `npm run sinkron:indikator` |
+| Publikasi → BRS | `rilis_brs` | `npm run sinkron:brs` |
+| Berita, Publikasi, Infografis | `rilis_berita`, `rilis_publikasi`, `rilis_infografis` | `npm run sinkron:konten` |
+| Tabel Statistik (± 990 tabel dinamis) | `tabel_statistik` | `npm run sinkron:tabel` |
+
+1. Terapkan migrasi: `npm run db:push` (CLI v3 memakai `--remote` untuk proyek yang ditautkan).
+2. Isi data: `npm run sinkron:semua`, atau satu per satu. Tambahkan `:uji` (mis. `npm run sinkron:konten:uji`) untuk uji baca tanpa menyimpan. Sinkron tabel memakan ± 15 menit karena WebAPI membatasi laju permintaan.
+3. Jadwal harian di GitHub Actions aktif bila Actions variable `BPS_SYNC_ENABLED` bernilai `true`.
+
+Catatan data:
+- WebAPI menerima paling banyak 3 tahun per permintaan; tabel statistik menyimpan 3 tahun terbaru, deret lengkap tetap di situs BPS.
+- Penduduk memakai proyeksi resmi (var 28, ribu jiwa → jiwa).
+- Laju PDRB 2023 pada var 38 berisi angka 100 (bukan laju), sehingga dilewati. Inflasi y-on-y dicocokkan dengan ringkasan BRS IHK karena sel November 2026 di var 414 berisi angka y-to-d.
