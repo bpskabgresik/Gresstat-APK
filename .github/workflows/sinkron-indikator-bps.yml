@@ -1,8 +1,8 @@
-name: Sinkron Indikator GresStat
+name: Sinkron Data BPS GresStat
 
-# Menarik data WebAPI BPS (domain 3525) ke Supabase: indikator strategis, BRS, berita,
-# publikasi, infografis, dan tabel statistik. Jadwal harian aktif bila Actions variable
-# BPS_SYNC_ENABLED (atau BRS_SYNC_ENABLED lama) bernilai true.
+# Menarik data WebAPI BPS ke Supabase setiap hari:
+# indikator strategis + ekonomi triwulanan, BRS, berita, publikasi, infografis, dan tabel statistik.
+# Jadwal harian selalu aktif; workflow manual tetap bisa dijalankan dari tab Actions.
 
 on:
   workflow_dispatch:
@@ -17,15 +17,18 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: sinkron-bps-gresstat
+  cancel-in-progress: false
+
 jobs:
   sync:
-    if: ${{ github.event_name == 'workflow_dispatch' || vars.BPS_SYNC_ENABLED == 'true' || vars.BRS_SYNC_ENABLED == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
       NODE_OPTIONS: --disable-warning=MODULE_TYPELESS_PACKAGE_JSON
       BPS_WEBAPI_KEY: ${{ secrets.BPS_WEBAPI_KEY }}
-      SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      SUPABASE_URL: ${{ vars.SUPABASE_URL || secrets.SUPABASE_URL }}
       SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
       # Jalankan manual tanpa "simpan" = uji baca saja.
       UJI: ${{ github.event_name == 'workflow_dispatch' && inputs.simpan != true && '--dry-run' || '' }}
@@ -36,6 +39,9 @@ jobs:
           node-version: '22'
       - name: Indikator strategis
         run: node scripts/sinkron-indikator-bps.mjs $UJI
+      - name: Ekonomi triwulanan
+        if: ${{ !cancelled() }}
+        run: node scripts/sinkron-ekonomi-triwulanan-bps.mjs $UJI
       - name: Berita Resmi Statistik
         if: ${{ !cancelled() }}
         run: node scripts/sinkron-brs-bps.mjs $UJI
